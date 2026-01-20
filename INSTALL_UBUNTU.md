@@ -1,0 +1,138 @@
+# Полная инструкция по установке M-etod Hub на Ubuntu 22.04 LTS
+
+Эта инструкция поможет вам развернуть проект на чистом сервере с доступом по SSH.
+
+## 1. Обновление системы и установка зависимостей
+Зайдите на сервер и выполните команды для установки Node.js, Nginx и инструментов сборки:
+
+```bash
+# Обновление списка пакетов
+sudo apt update && sudo apt upgrade -y
+
+# Установка Node.js 20 (рекомендуемая версия)
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install -y nodejs nginx git build-essential
+
+# Проверка версий
+node -v
+npm -v
+```
+
+## 2. Подготовка директории проекта
+```bash
+# Создаем папку для сайта
+sudo mkdir -p /var/www/m-etod
+sudo chown -R $USER:$USER /var/www/m-etod
+cd /var/www/m-etod
+
+# Клонируем ваш репозиторий (замените ссылку на свою)
+git clone <URL_ВАШЕГО_РЕПОЗИТОРИЯ> .
+
+# Установка зависимостей проекта
+npm install
+```
+
+## 3. Настройка переменных окружения
+Создайте файл `.env` в корневой папке проекта:
+
+```bash
+nano .env
+```
+
+Скопируйте и вставьте туда следующие переменные (замените значения на ваши реальные данные):
+
+```env
+PORT=5001
+# URL вашей базы данных MySQL или PostgreSQL
+DATABASE_URL=mysql://user:password@localhost:3306/dbname
+# Ваш ключ OpenAI для генерации новостей
+OPENAI_API_KEY=sk-your-openai-key-here
+# Любая секретная строка для сессий
+SESSION_SECRET=a_very_secret_random_string
+# Данные Blink SDK (из настроек проекта)
+VITE_BLINK_PROJECT_ID=metod-finance-hub-vb5rh5y0
+VITE_BLINK_PUBLISHABLE_KEY=blnk_pk_...
+```
+
+## 4. Сборка фронтенда
+Скомпилируйте React-приложение для работы в продакшене:
+
+```bash
+npm run build
+```
+После этого в проекте появится папка `dist`.
+
+## 5. Настройка автозапуска Backend (PM2)
+Установите PM2, чтобы сервер работал постоянно и перезапускался при сбоях:
+
+```bash
+sudo npm install -g pm2
+# Запуск сервера
+pm2 start server/index.ts --interpreter tsx --name "m-etod-hub"
+
+# Настройка автозапуска при рестарте ОС
+pm2 save
+pm2 startup
+# Выполните команду, которую выдаст терминал после 'pm2 startup'
+```
+
+## 6. Настройка Nginx (Веб-сервер)
+Создайте конфигурационный файл для вашего домена:
+
+```bash
+sudo nano /etc/nginx/sites-available/m-etod.ru
+```
+
+Вставьте следующий конфиг (замените `m-etod.ru` на ваш домен):
+
+```nginx
+server {
+    listen 80;
+    server_name m-etod.ru www.m-etod.ru;
+
+    # Проксирование API запросов на Node.js сервер
+    location /api {
+        proxy_pass http://localhost:5001;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    # Раздача статических файлов фронтенда
+    location / {
+        root /var/www/m-etod/dist;
+        index index.html;
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Настройки безопасности и лимиты
+    client_max_body_size 20M;
+}
+```
+
+Активируйте сайт и перезапустите Nginx:
+
+```bash
+sudo ln -s /etc/nginx/sites-available/m-etod.ru /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl restart nginx
+```
+
+## 7. Установка SSL (HTTPS)
+Используйте Certbot для получения бесплатного сертификата Let's Encrypt:
+
+```bash
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d m-etod.ru -d www.m-etod.ru
+```
+Certbot автоматически обновит конфиг Nginx для работы через HTTPS.
+
+## 8. Проверка работы
+1. Перейдите на `https://m-etod.ru`.
+2. Проверьте, что запросы к API (например, курсы валют или авторизация) работают корректно.
+3. Логи сервера можно смотреть командой: `pm2 logs m-etod-hub`.
+
+---
+**Совет:** Регулярно делайте бэкап базы данных и файла `.env`.
