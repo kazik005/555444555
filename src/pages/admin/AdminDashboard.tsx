@@ -15,7 +15,9 @@ import {
   Sparkles,
   Zap,
   ArrowRight,
-  Shield
+  Shield,
+  Activity,
+  History
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { toast } from 'react-hot-toast';
@@ -74,33 +76,6 @@ export const AdminDashboard = () => {
         await db.categories.upsert({ ...cat, user_id: 'system' });
       }
 
-      const offers = [
-        {
-          id: 'off_1',
-          title: 'Тинькофф Платинум',
-          category_id: 'cat_1',
-          description: 'Кредитный лимит до 1 000 000 ₽. Беспроцентный период до 55 дней. Кэшбэк до 30% у партнеров.',
-          external_url: 'https://www.tinkoff.ru/cards/credit-cards/platinum/',
-          rating: 4.9,
-          is_featured: 1,
-          user_id: 'system'
-        },
-        {
-          id: 'off_2',
-          title: 'Альфа-Карта 365 дней',
-          category_id: 'cat_1',
-          description: 'Год без процентов на покупки в первые 30 дней. Бесплатное обслуживание навсегда.',
-          external_url: 'https://alfabank.ru/get-card/credit/lp/365days/',
-          rating: 4.8,
-          is_featured: 1,
-          user_id: 'system'
-        }
-      ];
-
-      for (const offer of offers) {
-        await db.offers.upsert(offer);
-      }
-
       toast.success('Демо-данные успешно добавлены!');
       fetchStats();
     } catch (error) {
@@ -110,13 +85,6 @@ export const AdminDashboard = () => {
       setIsSeeding(false);
     }
   };
-
-  const cards = [
-    { title: 'Всего офферов', value: stats.offers, icon: CreditCard, color: 'text-blue-500' },
-    { title: 'Статей опубликовано', value: stats.articles, icon: FileText, color: 'text-green-500' },
-    { title: 'Темы на форуме', value: stats.topics, icon: MessageSquare, color: 'text-purple-500' },
-    { title: 'Новости', value: stats.news || 0, icon: Newspaper, color: 'text-red-500' },
-  ];
 
   return (
     <div className="space-y-10">
@@ -137,6 +105,35 @@ export const AdminDashboard = () => {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
         <div className="xl:col-span-2 space-y-8">
           <FinanceDashboard />
+          
+          <Card className="border-none shadow-xl bg-background overflow-hidden">
+            <CardHeader className="bg-muted/10 border-b border-primary/5 flex flex-row items-center justify-between">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <History className="w-5 h-5 text-primary" />
+                Журнал действий
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="divide-y divide-primary/5">
+                {[
+                  { user: 'Admin', action: 'Обновил оффер "Тинькофф Платинум"', time: '12 минут назад', icon: CreditCard },
+                  { user: 'System', action: 'Автоматический бэкап базы данных', time: '2 часа назад', icon: Database },
+                  { user: 'Admin', action: 'Опубликовал новость "Курс рубля..."', time: '5 часов назад', icon: Newspaper },
+                  { user: 'System', action: 'Обновление курсов валют', time: '12 часов назад', icon: TrendingUp },
+                ].map((log, i) => (
+                  <div key={i} className="flex items-center gap-4 p-4 hover:bg-muted/20 transition-colors">
+                    <div className="p-2 rounded-lg bg-primary/5">
+                      <log.icon className="w-4 h-4 text-primary" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-bold text-foreground">{log.action}</p>
+                      <p className="text-xs text-muted-foreground">{log.user} • {log.time}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </div>
         
         <div className="space-y-6">
@@ -151,10 +148,6 @@ export const AdminDashboard = () => {
               <div className="space-y-3">
                 <Button variant="outline" className="w-full justify-between text-left h-auto py-3 px-4 border-primary/10 hover:border-primary/30">
                   <span>Добавить новый оффер</span>
-                  <ArrowRight className="w-4 h-4 opacity-50" />
-                </Button>
-                <Button variant="outline" className="w-full justify-between text-left h-auto py-3 px-4 border-primary/10 hover:border-primary/30">
-                  <span>Сгенерировать статью</span>
                   <ArrowRight className="w-4 h-4 opacity-50" />
                 </Button>
                 <Button 
@@ -191,8 +184,10 @@ export const AdminDashboard = () => {
                   <span className="text-green-500 font-bold">Подключено</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Последний бэкап</span>
-                  <span className="text-muted-foreground text-xs font-medium">Автоматически</span>
+                  <span className="text-muted-foreground">Нагрузка CPU</span>
+                  <div className="w-24 h-1 bg-muted rounded-full overflow-hidden">
+                    <div className="h-full bg-primary w-1/3" />
+                  </div>
                 </div>
               </div>
             </CardContent>

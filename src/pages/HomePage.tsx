@@ -8,10 +8,10 @@ import { NewsletterSubscription } from '../components/widgets/NewsletterSubscrip
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
-import { CreditCard, ArrowRight, Star, TrendingUp, ShieldCheck, Zap } from 'lucide-react';
+import { CreditCard, ArrowRight, Star, TrendingUp, ShieldCheck, Zap, Calculator } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { FinanceDashboard } from '../components/finance/FinanceDashboard';
 import { LiveSearch } from '../components/widgets/LiveSearch';
+import { LoanComparison } from '../components/finance/LoanComparison';
 
 interface Offer {
   id: string;
@@ -100,10 +100,10 @@ export const HomePage = () => {
       <div className="container mx-auto px-4">
         <div className="mb-16">
           <div className="flex items-center gap-2 mb-6">
-            <TrendingUp className="w-6 h-6 text-primary" />
-            <h2 className="text-2xl font-bold">Финансовая аналитика</h2>
+            <Calculator className="w-6 h-6 text-primary" />
+            <h2 className="text-3xl font-black tracking-tighter">Сравнение займов и кредитов</h2>
           </div>
-          <FinanceDashboard />
+          <LoanComparison />
         </div>
       </div>
 
@@ -114,23 +114,6 @@ export const HomePage = () => {
           <CreditRating />
           <LoanCalculator />
           <ForumFeedWidget />
-          
-          <Card className="bg-primary text-primary-foreground border-none shadow-xl overflow-hidden relative">
-            <div className="absolute top-0 right-0 p-4 opacity-10">
-              <ShieldCheck className="w-24 h-24" />
-            </div>
-            <CardHeader>
-              <CardTitle className="text-xl font-bold">Станьте автором</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm opacity-90 leading-relaxed">
-                Делитесь своим опытом и зарабатывайте репутацию в нашем сообществе.
-              </p>
-            </CardContent>
-            <CardFooter>
-              <Button variant="secondary" className="w-full font-bold">Подробнее</Button>
-            </CardFooter>
-          </Card>
         </aside>
 
         <main className="lg:col-span-8 space-y-12">
@@ -190,20 +173,6 @@ export const HomePage = () => {
                 </div>
               )}
             </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { title: 'Быстро', desc: 'Моментальное одобрение большинства заявок', icon: Zap, color: 'text-orange-500' },
-              { title: 'Надежно', desc: 'Только проверенные партнеры и банки', icon: ShieldCheck, color: 'text-blue-500' },
-              { title: 'Выгодно', desc: 'Специальные условия для наших пользователей', icon: TrendingUp, color: 'text-green-500' },
-            ].map((feature, i) => (
-              <div key={i} className="p-6 rounded-2xl bg-background border shadow-sm hover:shadow-md transition-shadow">
-                <feature.icon className={`w-10 h-10 mb-4 ${feature.color}`} />
-                <h3 className="font-bold text-lg mb-2">{feature.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{feature.desc}</p>
-              </div>
-            ))}
           </div>
 
           <NewsletterSubscription />
