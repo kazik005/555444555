@@ -1,42 +1,36 @@
-import { drizzle } from "drizzle-orm/mysql2";
-import mysql from "mysql2/promise";
+import { drizzle } from "drizzle-orm/node-postgres";
+import pg from "pg";
 import * as schema from "./schema.js";
 import { eq } from "drizzle-orm";
 
-const dbConfig = {
-  uri: process.env.DATABASE_URL
-};
+if (!process.env.DATABASE_URL) {
+  throw new Error("DATABASE_URL must be set");
+}
 
-let dbInstance: any = null;
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+});
 
-export const getDb = async () => {
-  if (dbInstance) return dbInstance;
-  if (!dbConfig.uri) {
-    console.warn("DATABASE_URL is not defined, using mock database instance");
-    return null;
-  }
-  try {
-    const connection = await mysql.createConnection(dbConfig.uri);
-    dbInstance = drizzle(connection, { schema, mode: "default" });
-    return dbInstance;
-  } catch (e) {
-    console.error("Failed to connect to database:", e);
-    return null;
-  }
-};
+export const db = drizzle(pool, { schema });
 
 const safeQuery = async (table: string, method: string, ...args: any[]) => {
-  const db = await getDb();
-  if (!db) {
-    console.error(`Database not connected for ${table}.${method}`);
-    return [];
-  }
   try {
-    if (method === 'findMany') return await db.query[table].findMany(...args);
-    if (method === 'findFirst') return await db.query[table].findFirst(...args);
-    if (method === 'insert') return await db.insert(schema[table as keyof typeof schema]).values(args[0]);
-    if (method === 'update') return await db.update(schema[table as keyof typeof schema]).set(args[1]).where(eq((schema[table as keyof typeof schema] as any).id, args[0]));
-    if (method === 'delete') return await db.delete(schema[table as keyof typeof schema]).where(eq((schema[table as keyof typeof schema] as any).id, args[0]));
+    if (method === 'findMany') {
+      return await (db.query as any)[table].findMany(...args);
+    }
+    if (method === 'findFirst') {
+      return await (db.query as any)[table].findFirst(...args);
+    }
+    const tableObj = (schema as any)[table];
+    if (method === 'insert') {
+      return await db.insert(tableObj).values(args[0]).returning();
+    }
+    if (method === 'update') {
+      return await db.update(tableObj).set(args[1]).where(eq(tableObj.id, args[0])).returning();
+    }
+    if (method === 'delete') {
+      return await db.delete(tableObj).where(eq(tableObj.id, args[0])).returning();
+    }
   } catch (e) {
     console.error(`Query error ${table}.${method}:`, e);
     return method === 'findMany' ? [] : null;

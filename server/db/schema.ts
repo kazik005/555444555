@@ -1,13 +1,13 @@
-import { mysqlTable, serial, varchar, text, timestamp, int, boolean } from "drizzle-orm/mysql-core";
+import { pgTable, serial, varchar, text, timestamp, integer, boolean } from "drizzle-orm/pg-core";
 
-export const users = mysqlTable("users", {
+export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 255 }),
   email: varchar("email", { length: 255 }).unique(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const categories = mysqlTable("categories", {
+export const categories = pgTable("categories", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),
   slug: varchar("slug", { length: 255 }).notNull().unique(),
@@ -16,19 +16,19 @@ export const categories = mysqlTable("categories", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const articles = mysqlTable("articles", {
+export const articles = pgTable("articles", {
   id: serial("id").primaryKey(),
   title: varchar("title", { length: 255 }).notNull(),
   slug: varchar("slug", { length: 255 }).notNull().unique(),
   content: text("content").notNull(),
   imageUrl: varchar("image_url", { length: 500 }),
-  categoryId: int("category_id").references(() => categories.id),
+  categoryId: integer("category_id").references(() => categories.id),
   status: varchar("status", { length: 50 }).default("draft"),
-  views: int("views").default(0),
+  views: integer("views").default(0),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const news = mysqlTable("news", {
+export const news = pgTable("news", {
   id: serial("id").primaryKey(),
   title: varchar("title", { length: 255 }).notNull(),
   slug: varchar("slug", { length: 255 }).notNull().unique(),
@@ -36,8 +36,8 @@ export const news = mysqlTable("news", {
   excerpt: text("excerpt"),
   imageUrl: varchar("image_url", { length: 500 }),
   sourceUrl: varchar("source_url", { length: 500 }),
-  categoryId: int("category_id").references(() => categories.id),
-  views: int("views").default(0),
+  categoryId: integer("category_id").references(() => categories.id),
+  views: integer("views").default(0),
   status: varchar("status", { length: 50 }).default("published"),
   isFeatured: boolean("is_featured").default(false),
   metaTitle: varchar("meta_title", { length: 255 }),
@@ -45,22 +45,22 @@ export const news = mysqlTable("news", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const offers = mysqlTable("offers", {
+export const offers = pgTable("offers", {
   id: serial("id").primaryKey(),
   title: varchar("title", { length: 255 }).notNull(),
-  categoryId: int("category_id").references(() => categories.id),
+  categoryId: integer("category_id").references(() => categories.id),
   description: text("description"),
   imageUrl: varchar("image_url", { length: 500 }),
   externalUrl: varchar("external_url", { length: 500 }),
-  rating: int("rating").default(0),
+  rating: integer("rating").default(0),
   isFeatured: boolean("is_featured").default(false),
-  minAmount: int("min_amount"),
-  maxAmount: int("max_amount"),
-  rate: int("rate"),
+  minAmount: integer("min_amount"),
+  maxAmount: integer("max_amount"),
+  rate: integer("rate"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const affiliates = mysqlTable("affiliates", {
+export const affiliates = pgTable("affiliates", {
   id: serial("id").primaryKey(),
   title: varchar("title", { length: 255 }).notNull(),
   slug: varchar("slug", { length: 255 }).notNull().unique(),
@@ -73,15 +73,15 @@ export const affiliates = mysqlTable("affiliates", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const rates = mysqlTable("rates", {
+export const rates = pgTable("rates", {
   id: serial("id").primaryKey(),
   code: varchar("code", { length: 10 }).notNull().unique(),
   name: varchar("name", { length: 100 }).notNull(),
-  rate: int("rate").notNull(),
-  updatedAt: timestamp("updated_at").onUpdateNow(),
+  rate: integer("rate").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const promoCodes = mysqlTable("promo_codes", {
+export const promoCodes = pgTable("promo_codes", {
   id: serial("id").primaryKey(),
   storeName: varchar("store_name", { length: 255 }).notNull(),
   code: varchar("code", { length: 100 }).notNull(),
@@ -92,10 +92,10 @@ export const promoCodes = mysqlTable("promo_codes", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const forumTopics = mysqlTable("forum_topics", {
+export const forumTopics = pgTable("forum_topics", {
   id: serial("id").primaryKey(),
   title: varchar("title", { length: 255 }).notNull(),
-  categoryId: int("category_id").references(() => categories.id),
+  categoryId: integer("category_id").references(() => categories.id),
   isApproved: boolean("is_approved").default(false),
   isPinned: boolean("is_pinned").default(false),
   createdAt: timestamp("created_at").defaultNow(),
