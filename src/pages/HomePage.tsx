@@ -3,7 +3,7 @@ import { CurrencyWidget } from '../components/widgets/CurrencyWidget';
 import { CryptoRates } from '../components/finance/CryptoRates';
 import { ForumFeedWidget } from '../components/widgets/ForumFeedWidget';
 import { CreditRating } from '../components/widgets/CreditRating';
-import { CreditCalculator } from '../components/widgets/CreditCalculator';
+import { LoanCalculator } from '../components/finance/LoanCalculator';
 import { NewsletterSubscription } from '../components/widgets/NewsletterSubscription';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../components/ui/card';
@@ -91,7 +91,7 @@ export const HomePage = () => {
           <CurrencyWidget />
           <CryptoRates />
           <CreditRating />
-          <CreditCalculator />
+          <LoanCalculator />
           <ForumFeedWidget />
           
           <Card className="bg-primary text-primary-foreground border-none shadow-xl overflow-hidden relative">

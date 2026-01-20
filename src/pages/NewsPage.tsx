@@ -9,6 +9,7 @@ import { Newspaper, Calendar, Eye, ArrowRight, Search, Filter, Coins } from 'luc
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { CryptoRates } from '../components/finance/CryptoRates';
+import { CryptoConverter } from '../components/finance/CryptoConverter';
 import {
   Select,
   SelectContent,
@@ -95,15 +96,21 @@ export const NewsPage = () => {
         </p>
       </div>
 
-      {/* Crypto Monitoring Integration */}
-      <div className="mb-16 space-y-6">
-        <div className="flex items-center gap-2 mb-4">
-          <div className="p-2 rounded-lg bg-yellow-500/10">
-            <Coins className="w-6 h-6 text-yellow-500" />
+      <div className="mb-16 space-y-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-6">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="p-2 rounded-lg bg-yellow-500/10">
+                <Coins className="w-6 h-6 text-yellow-500" />
+              </div>
+              <h2 className="text-2xl font-bold">Криптовалютный монитор</h2>
+            </div>
+            <CryptoRates />
           </div>
-          <h2 className="text-2xl font-bold">Криптовалютный монитор</h2>
+          <div>
+            <CryptoConverter />
+          </div>
         </div>
-        <CryptoRates />
       </div>
 
       <div className="border-t pt-12">
