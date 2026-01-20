@@ -1,6 +1,7 @@
 import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
 import * as schema from "./schema";
+import { eq } from "drizzle-orm";
 
 const connection = await mysql.createConnection(import.meta.env.VITE_DATABASE_URL || process.env.DATABASE_URL!);
 export const db = drizzle(connection, { schema, mode: "default" });
@@ -12,16 +13,16 @@ export const dbAdapter = {
       return await db.query.categories.findMany(params);
     },
     get: async (id: number) => {
-      return await db.query.categories.findFirst({ where: (c, { eq }) => eq(c.id, id) });
+      return await db.query.categories.findFirst({ where: (c) => eq(c.id, id) });
     },
     create: async (data: any) => {
       return await db.insert(schema.categories).values(data);
     },
     update: async (id: number, data: any) => {
-      return await db.update(schema.categories).set(data).where((c, { eq }) => eq(c.id, id));
+      return await db.update(schema.categories).set(data).where(eq(schema.categories.id, id));
     },
     delete: async (id: number) => {
-      return await db.delete(schema.categories).where((c, { eq }) => eq(c.id, id));
+      return await db.delete(schema.categories).where(eq(schema.categories.id, id));
     }
   },
   articles: {

@@ -1,4 +1,4 @@
-import { mysqlTable, serial, varchar, text, timestamp, integer, boolean } from "drizzle-orm/mysql-core";
+import { mysqlTable, serial, varchar, text, timestamp, int, boolean } from "drizzle-orm/mysql-core";
 
 export const users = mysqlTable("users", {
   id: serial("id").primaryKey(),
@@ -22,9 +22,9 @@ export const articles = mysqlTable("articles", {
   slug: varchar("slug", { length: 255 }).notNull().unique(),
   content: text("content").notNull(),
   imageUrl: varchar("image_url", { length: 500 }),
-  categoryId: integer("category_id").references(() => categories.id),
+  categoryId: int("category_id").references(() => categories.id),
   status: varchar("status", { length: 50 }).default("draft"),
-  views: integer("views").default(0),
+  views: int("views").default(0),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -36,8 +36,8 @@ export const news = mysqlTable("news", {
   excerpt: text("excerpt"),
   imageUrl: varchar("image_url", { length: 500 }),
   sourceUrl: varchar("source_url", { length: 500 }),
-  categoryId: integer("category_id").references(() => categories.id),
-  views: integer("views").default(0),
+  categoryId: int("category_id").references(() => categories.id),
+  views: int("views").default(0),
   status: varchar("status", { length: 50 }).default("published"),
   isFeatured: boolean("is_featured").default(false),
   metaTitle: varchar("meta_title", { length: 255 }),
@@ -48,15 +48,15 @@ export const news = mysqlTable("news", {
 export const offers = mysqlTable("offers", {
   id: serial("id").primaryKey(),
   title: varchar("title", { length: 255 }).notNull(),
-  categoryId: integer("category_id").references(() => categories.id),
+  categoryId: int("category_id").references(() => categories.id),
   description: text("description"),
   imageUrl: varchar("image_url", { length: 500 }),
   externalUrl: varchar("external_url", { length: 500 }),
-  rating: integer("rating").default(0),
+  rating: int("rating").default(0),
   isFeatured: boolean("is_featured").default(false),
-  minAmount: integer("min_amount"),
-  maxAmount: integer("max_amount"),
-  rate: integer("rate"),
+  minAmount: int("min_amount"),
+  maxAmount: int("max_amount"),
+  rate: int("rate"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -77,7 +77,7 @@ export const rates = mysqlTable("rates", {
   id: serial("id").primaryKey(),
   code: varchar("code", { length: 10 }).notNull().unique(),
   name: varchar("name", { length: 100 }).notNull(),
-  rate: integer("rate").notNull(),
+  rate: int("rate").notNull(),
   updatedAt: timestamp("updated_at").onUpdateNow(),
 });
 
@@ -95,7 +95,7 @@ export const promoCodes = mysqlTable("promo_codes", {
 export const forumTopics = mysqlTable("forum_topics", {
   id: serial("id").primaryKey(),
   title: varchar("title", { length: 255 }).notNull(),
-  categoryId: integer("category_id").references(() => categories.id),
+  categoryId: int("category_id").references(() => categories.id),
   isApproved: boolean("is_approved").default(false),
   isPinned: boolean("is_pinned").default(false),
   createdAt: timestamp("created_at").defaultNow(),
