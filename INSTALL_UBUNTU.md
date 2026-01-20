@@ -248,20 +248,24 @@ sudo systemctl restart nginx
 
 Если сайт `https://m-etod.ru/` не открывается, проверьте следующее:
 
-### А. Проверка фаервола (Firewall)
-Убедитесь, что порты 80 и 443 открыты:
+### А. Проверка фаервола (Firewall) — САМАЯ ЧАСТАЯ ПРИЧИНА
+Ошибка `ERR_CONNECTION_REFUSED` обычно означает, что порт закрыт фаерволом. Выполните:
 ```bash
-sudo ufw allow 'Nginx Full'
+# Разрешить SSH, HTTP и HTTPS
+sudo ufw allow 22/tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw enable
 sudo ufw status
 ```
 
-### Б. Проверка статуса Nginx и ошибок
+### Б. Проверка статуса Nginx
+Если порты открыты, убедитесь, что Nginx запущен и слушает их:
 ```bash
-# Статус службы
+sudo systemctl restart nginx
 sudo systemctl status nginx
-
-# Просмотр последних ошибок в логах Nginx
-sudo tail -n 20 /var/log/nginx/error.log
+# Проверить, что порты 80 и 443 в состоянии LISTEN
+sudo ss -tulpn | grep -E ":80|:443"
 ```
 
 ### В. Проверка Backend сервера
