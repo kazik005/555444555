@@ -1,9 +1,14 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { blink } from '../lib/blink';
-import type { BlinkUser } from '@blinkdotnew/sdk';
+
+interface User {
+  id: string;
+  email: string;
+  displayName: string;
+  role: string;
+}
 
 interface AuthContextType {
-  user: BlinkUser | null;
+  user: User | null;
   loading: boolean;
   isAdmin: boolean;
   login: (email: string, password: string) => Promise<void>;
@@ -14,87 +19,70 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Translate auth error to Russian based on error message patterns
-const translateAuthError = (error: unknown): string => {
-  if (error instanceof Error) {
-    const message = error.message.toLowerCase();
-    
-    if (message.includes('email not verified') || message.includes('not verified')) {
-      return 'Пожалуйста, подтвердите ваш email';
-    }
-    if (message.includes('invalid') || message.includes('credentials') || message.includes('wrong password') || message.includes('user not found')) {
-      return 'Неверный email или пароль';
-    }
-    if (message.includes('rate') || message.includes('too many')) {
-      return 'Слишком много попыток. Попробуйте позже';
-    }
-    if (message.includes('already exists') || message.includes('already registered') || message.includes('email in use')) {
-      return 'Пользователь с таким email уже существует';
-    }
-    if (message.includes('weak') || message.includes('password') && message.includes('short')) {
-      return 'Пароль слишком слабый. Минимум 6 символов';
-    }
-    if (message.includes('cancel') || message.includes('popup')) {
-      return 'Вход был отменен';
-    }
-    if (message.includes('expired') || message.includes('token')) {
-      return 'Сессия истекла. Войдите снова';
-    }
-    if (message.includes('network') || message.includes('connection') || message.includes('fetch')) {
-      return 'Ошибка сети. Проверьте подключение';
-    }
-    
-    return error.message || 'Произошла ошибка';
-  }
-  return 'Произошла неизвестная ошибка';
-};
-
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<BlinkUser | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = blink.auth.onAuthStateChanged((state) => {
-      setUser(state.user);
-      setLoading(state.isLoading);
-    });
-    return unsubscribe;
+    const checkAuth = async () => {
+      const token = localStorage.getItem('auth_token');
+      if (token) {
+        try {
+          const res = await fetch('/api/auth/me', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            setUser(data.user);
+          } else {
+            localStorage.removeItem('auth_token');
+          }
+        } catch (e) {
+          console.error('Auth check failed', e);
+        }
+      }
+      setLoading(false);
+    };
+    checkAuth();
   }, []);
 
   const login = async (email: string, password: string) => {
-    try {
-      await blink.auth.signInWithEmail(email, password);
-    } catch (error) {
-      throw new Error(translateAuthError(error));
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    if (!res.ok) {
+      const error = await res.json();
+      throw new Error(error.error || 'Ошибка входа');
     }
+    const data = await res.json();
+    setUser(data.user);
+    localStorage.setItem('auth_token', data.token);
   };
 
   const register = async (email: string, password: string, name: string) => {
-    try {
-      // Register user
-      await blink.auth.signUp({ 
-        email, 
-        password, 
-        displayName: name,
-        role: email === 'greef295@yandex.ru' ? 'admin' : 'user'
-      });
-      // Auto login after registration
-      await blink.auth.signInWithEmail(email, password);
-    } catch (error) {
-      throw new Error(translateAuthError(error));
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, displayName: name })
+    });
+    if (!res.ok) {
+      const error = await res.json();
+      throw new Error(error.error || 'Ошибка регистрации');
     }
+    const data = await res.json();
+    setUser(data.user);
+    localStorage.setItem('auth_token', data.token);
   };
 
   const resetPassword = async (email: string) => {
-    try {
-      await blink.auth.sendPasswordResetEmail(email);
-    } catch (error) {
-      throw new Error(translateAuthError(error));
-    }
+    toast.success('Инструкции отправлены на email (демо)');
   };
 
   const logout = async () => {
-    await blink.auth.signOut();
+    setUser(null);
+    localStorage.removeItem('auth_token');
   };
 
   const isAdmin = user?.role === 'admin' || user?.email === 'greef295@yandex.ru';

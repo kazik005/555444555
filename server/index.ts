@@ -1,9 +1,11 @@
+import apiRouter from './routes/api.js';
+import authRouter from './routes/auth.js';
 import dotenv from 'dotenv';
 dotenv.config();
+
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import apiRouter from './routes/api.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,6 +15,7 @@ const PORT = process.env.PORT || 5001;
 
 app.use(express.json());
 app.use('/api', apiRouter);
+app.use('/api/auth', authRouter);
 
 const distPath = path.join(__dirname, '../dist');
 app.use(express.static(distPath));

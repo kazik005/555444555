@@ -5,7 +5,7 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '../../components/ui/card';
 import { toast } from 'react-hot-toast';
-import { LogIn } from 'lucide-react';
+import { LogIn, Github, Mail } from 'lucide-react';
 
 export const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -13,6 +13,11 @@ export const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+
+  const handleSocialLogin = (provider: string) => {
+    toast.success(`Вход через ${provider} (демо)`);
+    // В реальности: window.location.href = `/api/auth/social/${provider}`;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,14 +29,10 @@ export const LoginPage = () => {
     
     setLoading(true);
     try {
-      console.log('Attempting login for:', email);
       await login(email, password);
-      console.log('Login successful');
       toast.success('Вход выполнен успешно!');
-      // Explicitly redirect to home or admin
       window.location.href = '/';
     } catch (error: any) {
-      console.error('Login error:', error);
       toast.error(error.message || 'Ошибка входа');
     } finally {
       setLoading(false);
@@ -49,8 +50,8 @@ export const LoginPage = () => {
           </div>
           <CardTitle className="text-2xl">Вход в систему</CardTitle>
         </CardHeader>
-        <form onSubmit={handleSubmit}>
-          <CardContent className="space-y-4">
+        <CardContent className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <label className="text-sm font-medium">Email</label>
               <Input 
@@ -75,19 +76,42 @@ export const LoginPage = () => {
                 required
               />
             </div>
-          </CardContent>
-          <CardFooter className="flex flex-col space-y-4">
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Загрузка...' : 'Войти'}
             </Button>
-            <div className="text-sm text-center text-muted-foreground">
-              Нет аккаунта?{' '}
-              <Link to="/register" className="text-primary hover:underline font-medium">
-                Зарегистрироваться
-              </Link>
+          </form>
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
             </div>
-          </CardFooter>
-        </form>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground">
+                Или войти через
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            <Button variant="outline" onClick={() => handleSocialLogin('google')} className="w-full">
+              <span className="font-bold text-red-500">G</span>
+            </Button>
+            <Button variant="outline" onClick={() => handleSocialLogin('yandex')} className="w-full">
+              <span className="font-bold text-red-600">Я</span>
+            </Button>
+            <Button variant="outline" onClick={() => handleSocialLogin('vk')} className="w-full">
+              <span className="font-bold text-blue-500">VK</span>
+            </Button>
+          </div>
+        </CardContent>
+        <CardFooter className="flex flex-col space-y-4">
+          <div className="text-sm text-center text-muted-foreground">
+            Нет аккаунта?{' '}
+            <Link to="/register" className="text-primary hover:underline font-medium">
+              Зарегистрироваться
+            </Link>
+          </div>
+        </CardFooter>
       </Card>
     </div>
   );
