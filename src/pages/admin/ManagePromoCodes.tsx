@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { blink } from '../../lib/blink';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
+import { Badge } from '../../components/ui/badge';
 import { 
   Table, 
   TableBody, 
@@ -47,7 +48,8 @@ export const ManagePromoCodes = () => {
     link: ''
   });
   const [isParsing, setIsParsing] = useState(false);
-  const [admitadXmlUrl, setAdmitadXmlUrl] = useState('https://export.admitad.com/ru/webmaster/websites/1612687/coupons/export/?code=63b9be9a99&user=Kazik05&region=00&format=xml&v=1');
+  const [sources, setSources] = useState<string[]>(['https://export.admitad.com/ru/webmaster/websites/1612687/coupons/export/?code=63b9be9a99&user=Kazik05&region=00&format=xml&v=1']);
+  const [newSource, setNewSource] = useState('');
 
   const fetchData = async () => {
     try {
@@ -86,50 +88,74 @@ export const ManagePromoCodes = () => {
 
   const handleParse = async () => {
     setIsParsing(true);
+    let totalImported = 0;
+
     try {
-      // Используем прокси или прямой запрос через fetch для XML
-      const response = await fetch(admitadXmlUrl);
-      const xmlText = await response.text();
-      
-      const parser = new DOMParser();
-      const xmlDoc = parser.parseFromString(xmlText, "text/xml");
-      const offers = xmlDoc.getElementsByTagName("offer");
-      
-      const items = Array.from(offers).slice(0, 50).map((offer: any) => {
-        const code = offer.getElementsByTagName("promocode")[0]?.textContent || offer.getElementsByTagName("coupon_code")[0]?.textContent || 'АКЦИЯ';
-        const store = offer.getElementsByTagName("name")[0]?.textContent || 'Партнер';
-        const discount = offer.getElementsByTagName("discount")[0]?.textContent || 'Выгода';
-        const desc = offer.getElementsByTagName("description")[0]?.textContent || 'Специальное предложение';
-        const link = offer.getElementsByTagName("url")[0]?.textContent || '';
-        const expiry = offer.getElementsByTagName("end_date")[0]?.textContent || '2026-12-31';
-
-        return {
-          store_name: store,
-          code: code,
-          discount: discount.includes('%') || discount.includes('₽') ? discount : 'Скидка',
-          description: desc.replace(/<[^>]*>?/gm, '').substring(0, 150),
-          expiry_date: expiry.split(' ')[0],
-          link: link
-        };
-      });
-
-      if (items.length === 0) throw new Error('No items found in XML');
-
       const db = blink.db as any;
-      // Очищаем старые или просто добавляем новые
-      for (const p of items) {
-        await db.promoCodes.create({ ...p, user_id: user?.id || 'system' });
+      
+      for (const url of sources) {
+        try {
+          const response = await fetch(url);
+          const text = await response.text();
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(text, "text/xml");
+          
+          let items: any[] = [];
+          
+          // Проверка на RSS
+          const rssItems = doc.getElementsByTagName("item");
+          if (rssItems.length > 0) {
+            items = Array.from(rssItems).map(item => ({
+              store_name: item.getElementsByTagName("title")[0]?.textContent?.split(':')[0] || 'RSS Источник',
+              code: 'RSS_PROMO',
+              discount: 'Акция',
+              description: item.getElementsByTagName("description")[0]?.textContent?.replace(/<[^>]*>?/gm, '').substring(0, 150) || '',
+              expiry_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+              link: item.getElementsByTagName("link")[0]?.textContent || ''
+            }));
+          } else {
+            // Парсинг Admitad XML
+            const offers = doc.getElementsByTagName("offer");
+            items = Array.from(offers).map((offer: any) => ({
+              store_name: offer.getElementsByTagName("name")[0]?.textContent || 'Партнер',
+              code: offer.getElementsByTagName("promocode")[0]?.textContent || offer.getElementsByTagName("coupon_code")[0]?.textContent || 'АКЦИЯ',
+              discount: offer.getElementsByTagName("discount")[0]?.textContent || 'Выгода',
+              description: offer.getElementsByTagName("description")[0]?.textContent?.replace(/<[^>]*>?/gm, '').substring(0, 150) || '',
+              expiry_date: (offer.getElementsByTagName("end_date")[0]?.textContent || '2026-12-31').split(' ')[0],
+              link: offer.getElementsByTagName("url")[0]?.textContent || ''
+            }));
+          }
+
+          for (const p of items.slice(0, 20)) {
+            await db.promoCodes.create({ ...p, user_id: user?.id || 'system' });
+            totalImported++;
+          }
+        } catch (e) {
+          console.error(`Error parsing ${url}:`, e);
+        }
       }
       
       localStorage.setItem('last_xml_sync', Date.now().toString());
-      toast.success(`Успешно импортировано ${items.length} промокодов из XML!`);
+      toast.success(`Успешно импортировано ${totalImported} промокодов!`);
       fetchData();
     } catch (error) {
-      console.error('XML Parse error:', error);
-      toast.error('Ошибка парсинга XML. Проверьте ссылку или настройки CORS.');
+      console.error('Multi-parse error:', error);
+      toast.error('Ошибка при синхронизации источников.');
     } finally {
       setIsParsing(false);
     }
+  };
+
+  const addSource = () => {
+    if (newSource && !sources.includes(newSource)) {
+      setSources([...sources, newSource]);
+      setNewSource('');
+      toast.success('Источник добавлен');
+    }
+  };
+
+  const removeSource = (url: string) => {
+    setSources(sources.filter(s => s !== url));
   };
 
   useEffect(() => {
@@ -178,46 +204,40 @@ export const ManagePromoCodes = () => {
           <h1 className="text-2xl font-bold">Управление промокодами</h1>
         </div>
         
-        <div className="flex gap-3 items-end">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] font-bold uppercase text-muted-foreground px-1">Admitad XML Feed URL</label>
-            <Input 
-              placeholder="Ссылка на XML..." 
-              value={admitadXmlUrl} 
-              onChange={e => setAdmitadXmlUrl(e.target.value)}
-              className="w-64 h-10 text-xs"
-            />
-          </div>
-          
-          <Button variant="outline" className="gap-2 h-10" onClick={handleParse} disabled={isParsing}>
-            <Download className="w-4 h-4" />
-            {isParsing ? 'Синхронизация...' : 'Обновить из XML'}
-          </Button>
-          
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button className="gap-2">
-                <Plus className="w-4 h-4" />
-                Добавить вручную
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>{editingId ? 'Редактировать' : 'Добавить'} промокод</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 py-4">
-                <Input placeholder="Магазин" value={formData.store_name} onChange={e => setFormData({...formData, store_name: e.target.value})} />
-                <Input placeholder="Код" value={formData.code} onChange={e => setFormData({...formData, code: e.target.value})} />
-                <Input placeholder="Скидка" value={formData.discount} onChange={e => setFormData({...formData, discount: e.target.value})} />
-                <Input placeholder="Срок действия (ГГГГ-ММ-ДД)" value={formData.expiry_date} onChange={e => setFormData({...formData, expiry_date: e.target.value})} />
-                <Input placeholder="Ссылка" value={formData.link} onChange={e => setFormData({...formData, link: e.target.value})} />
-              </div>
-              <DialogFooter>
-                <Button onClick={handleSubmit}>Сохранить</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+      <div className="bg-muted/10 p-6 rounded-2xl border space-y-4">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Источники парсинга (XML/RSS)</h2>
+        <div className="flex gap-2">
+          <Input 
+            placeholder="Вставьте ссылку на XML или RSS фид..." 
+            value={newSource} 
+            onChange={e => setNewSource(e.target.value)}
+            className="flex-1"
+          />
+          <Button onClick={addSource} variant="secondary">Добавить</Button>
         </div>
+        <div className="flex flex-wrap gap-2">
+          {sources.map(url => (
+            <Badge key={url} variant="outline" className="pl-3 pr-1 py-1 gap-2 border-primary/20 bg-primary/5">
+              <span className="max-w-[200px] truncate text-xs">{url}</span>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="h-4 w-4 rounded-full hover:bg-destructive hover:text-white"
+                onClick={() => removeSource(url)}
+              >
+                <Trash2 className="w-3 h-3" />
+              </Button>
+            </Badge>
+          ))}
+        </div>
+        <div className="pt-2 border-t flex justify-between items-center">
+          <p className="text-[10px] text-muted-foreground italic">Авто-обновление происходит раз в час при входе в админку</p>
+          <Button size="sm" onClick={handleParse} disabled={isParsing} className="gap-2">
+            <Download className="w-4 h-4" />
+            {isParsing ? 'Синхронизация всех источников...' : 'Синхронизировать сейчас'}
+          </Button>
+        </div>
+      </div>
       </div>
 
       <div className="bg-muted/10 rounded-2xl border overflow-hidden">
