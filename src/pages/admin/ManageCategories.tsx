@@ -57,7 +57,7 @@ export const ManageCategories = () => {
   const fetchCategories = async () => {
     try {
       const data = await dbAdapter.categories.list({ orderBy: { type: 'asc' } });
-      setCategories(data as Category[]);
+      setCategories(data as any as Category[]);
     } catch (error) {
       console.error('Failed to fetch categories:', error);
     } finally {
