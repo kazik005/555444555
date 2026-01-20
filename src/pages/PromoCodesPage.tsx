@@ -16,6 +16,8 @@ interface PromoCode {
   link: string;
 }
 
+import { ShareButtons } from '../components/ShareButtons';
+
 export const PromoCodesPage = () => {
   const [promos, setPromos] = useState<PromoCode[]>([]);
   const [loading, setLoading] = useState(true);
@@ -50,6 +52,9 @@ export const PromoCodesPage = () => {
         <p className="text-muted-foreground max-w-2xl mx-auto">
           Скидки и выгодные предложения от популярных магазинов и финансовых сервисов.
         </p>
+        <div className="flex justify-center pt-2">
+          <ShareButtons title="Актуальные промокоды 2026" />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

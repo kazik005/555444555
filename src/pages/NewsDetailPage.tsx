@@ -40,6 +40,8 @@ interface RelatedNews {
   created_at: string;
 }
 
+import { ShareButtons } from '../components/ShareButtons';
+
 export const NewsDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -93,18 +95,6 @@ export const NewsDetailPage = () => {
       fetchNews();
     }
   }, [slug]);
-
-  const handleShare = () => {
-    if (navigator.share) {
-      navigator.share({
-        title: news?.title,
-        url: window.location.href
-      });
-    } else {
-      navigator.clipboard.writeText(window.location.href);
-      toast.success('Ссылка скопирована');
-    }
-  };
 
   const estimateReadTime = (content: string) => {
     const wordsPerMinute = 200;
@@ -181,19 +171,18 @@ export const NewsDetailPage = () => {
               {news.title}
             </h1>
             
-            <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <Eye className="w-4 h-4" />
-                {news.views} просмотров
-              </span>
-              <span className="flex items-center gap-1">
-                <Clock className="w-4 h-4" />
-                {estimateReadTime(news.content)} мин. чтения
-              </span>
-              <Button variant="ghost" size="sm" onClick={handleShare} className="ml-auto">
-                <Share2 className="w-4 h-4 mr-2" />
-                Поделиться
-              </Button>
+            <div className="flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground border-b pb-6 mb-8">
+              <div className="flex items-center gap-4">
+                <span className="flex items-center gap-1">
+                  <Eye className="w-4 h-4" />
+                  {news.views} просмотров
+                </span>
+                <span className="flex items-center gap-1">
+                  <Clock className="w-4 h-4" />
+                  {estimateReadTime(news.content)} мин. чтения
+                </span>
+              </div>
+              <ShareButtons title={news.title} />
             </div>
           </div>
           

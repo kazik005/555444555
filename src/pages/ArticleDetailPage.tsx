@@ -19,6 +19,8 @@ interface Article {
   views: number;
 }
 
+import { ShareButtons } from '../components/ShareButtons';
+
 export const ArticleDetailPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const [article, setArticle] = useState<Article | null>(null);
@@ -77,21 +79,28 @@ export const ArticleDetailPage = () => {
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-tight">
               {article.title}
             </h1>
-            <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground font-medium">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                  <User className="w-4 h-4" />
+            <div className="flex flex-wrap items-center justify-between gap-6">
+              <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground font-medium">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                    <User className="w-4 h-4" />
+                  </div>
+                  M-etod Hub
                 </div>
-                M-etod Hub
+                <div className="flex items-center gap-2">
+                  <span className="flex items-center gap-1">
+                    <Calendar className="w-4 h-4 text-primary" />
+                    {format(new Date(article.created_at), 'd MMMM yyyy', { locale: ru })}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="flex items-center gap-1">
+                    <Eye className="w-4 h-4 text-primary" />
+                    {article.views + 1} просмотров
+                  </span>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-primary" />
-                {format(new Date(article.created_at), 'd MMMM yyyy', { locale: ru })}
-              </div>
-              <div className="flex items-center gap-2">
-                <Eye className="w-4 h-4 text-primary" />
-                {article.views + 1} просмотров
-              </div>
+              <ShareButtons title={article.title} />
             </div>
           </div>
         </div>

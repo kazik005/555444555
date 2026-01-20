@@ -27,6 +27,8 @@ interface Post {
   created_at: string;
 }
 
+import { ShareButtons } from '../../components/ShareButtons';
+
 export const ForumTopicDetailPage = () => {
   const { id: topicId } = useParams<{ id: string }>();
   const { user, login } = useAuth();
@@ -110,13 +112,16 @@ export const ForumTopicDetailPage = () => {
     <div className="container mx-auto px-4 py-12">
       <div className="max-w-4xl mx-auto space-y-8">
         <div className="space-y-4">
-          <Link 
-            to={`/forum/category/${topic.category_id}`} 
-            className="inline-flex items-center text-sm text-muted-foreground hover:text-primary gap-1 group"
-          >
-            <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-            Назад к списку тем
-          </Link>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <Link 
+              to={`/forum/category/${topic.category_id}`} 
+              className="inline-flex items-center text-sm text-muted-foreground hover:text-primary gap-1 group"
+            >
+              <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+              Назад к списку тем
+            </Link>
+            <ShareButtons title={topic.title} />
+          </div>
           <h1 className="text-3xl font-bold tracking-tight">{topic.title}</h1>
         </div>
 

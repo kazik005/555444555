@@ -13,6 +13,8 @@ interface Rate {
   updatedAt: string | null;
 }
 
+import { ShareButtons } from '../components/ShareButtons';
+
 export const RatesPage = () => {
   const [rates, setRates] = useState<Rate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -40,6 +42,9 @@ export const RatesPage = () => {
           </div>
           <h1 className="text-4xl font-bold tracking-tight">Курсы валют</h1>
           <p className="text-muted-foreground text-lg">Актуальные данные Центрального Банка РФ</p>
+          <div className="flex justify-center pt-2">
+            <ShareButtons title="Курсы валют ЦБ РФ" />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

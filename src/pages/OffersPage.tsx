@@ -25,6 +25,8 @@ interface Category {
   slug: string;
 }
 
+import { ShareButtons } from '../components/ShareButtons';
+
 export const OffersPage = () => {
   const [offers, setOffers] = useState<Offer[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -98,7 +100,8 @@ export const OffersPage = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold mb-2">Финансовые предложения</h1>
-            <p className="text-muted-foreground">Найдите лучшие условия для ваших целей</p>
+            <p className="text-muted-foreground mb-4">Найдите лучшие условия для ваших целей</p>
+            <ShareButtons title="Лучшие финансовые офферы 2026" />
           </div>
           
           <div className="flex flex-col sm:flex-row gap-4">
