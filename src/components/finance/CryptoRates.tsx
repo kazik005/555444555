@@ -21,7 +21,12 @@ export const CryptoRates = () => {
       try {
         // In a real app, we'd fetch from a crypto API, but for MVP we'll use Blink DB or mock data if not seeded
         const db = blink.db as any;
-        let data = await db.cryptoRates.list();
+        let data = [];
+        try {
+          data = await db.cryptoRates.list();
+        } catch (dbError) {
+          console.warn('Database table cryptoRates might not exist yet:', dbError);
+        }
         
         if (data.length === 0) {
           // Fallback demo data
