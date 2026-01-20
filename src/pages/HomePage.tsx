@@ -10,7 +10,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../compone
 import { Badge } from '../components/ui/badge';
 import { CreditCard, ArrowRight, Star, TrendingUp, ShieldCheck, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { blink } from '../lib/blink';
+import { FinanceDashboard } from '../components/finance/FinanceDashboard';
 import { LiveSearch } from '../components/widgets/LiveSearch';
 
 interface Offer {
@@ -29,7 +29,6 @@ export const HomePage = () => {
   useEffect(() => {
     const fetchOffers = async () => {
       try {
-        // Mocking offers for Replit environment
         const mockOffers = [
           {
             id: '1',
@@ -60,7 +59,6 @@ export const HomePage = () => {
 
   return (
     <div className="flex flex-col gap-12 pb-20">
-      {/* Hero Section */}
       <section className="relative overflow-hidden pt-20 pb-12 bg-gradient-to-b from-primary/5 via-background to-background">
         <div className="container mx-auto px-4 text-center">
           <Badge variant="outline" className="mb-4 border-primary/20 bg-primary/5 text-primary py-1 px-4 text-xs font-semibold tracking-wide">
@@ -93,15 +91,23 @@ export const HomePage = () => {
           </div>
         </div>
         
-        {/* Background Decorative Elements */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full -z-10 opacity-30">
           <div className="absolute top-[-10%] left-[10%] w-64 h-64 rounded-full bg-primary/20 blur-[100px]" />
           <div className="absolute bottom-[10%] right-[10%] w-96 h-96 rounded-full bg-accent/20 blur-[120px]" />
         </div>
       </section>
 
+      <div className="container mx-auto px-4">
+        <div className="mb-16">
+          <div className="flex items-center gap-2 mb-6">
+            <TrendingUp className="w-6 h-6 text-primary" />
+            <h2 className="text-2xl font-bold">Финансовая аналитика</h2>
+          </div>
+          <FinanceDashboard />
+        </div>
+      </div>
+
       <div className="container mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Left Column: Widgets */}
         <aside className="lg:col-span-4 space-y-8">
           <CurrencyWidget />
           <CryptoRates />
@@ -127,9 +133,7 @@ export const HomePage = () => {
           </Card>
         </aside>
 
-        {/* Main Column: Featured Content */}
         <main className="lg:col-span-8 space-y-12">
-          {/* Featured Offers */}
           <div>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold flex items-center gap-3">
@@ -188,7 +192,6 @@ export const HomePage = () => {
             </div>
           </div>
 
-          {/* Features Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               { title: 'Быстро', desc: 'Моментальное одобрение большинства заявок', icon: Zap, color: 'text-orange-500' },
@@ -203,7 +206,6 @@ export const HomePage = () => {
             ))}
           </div>
 
-          {/* Newsletter Subscription */}
           <NewsletterSubscription />
         </main>
       </div>
