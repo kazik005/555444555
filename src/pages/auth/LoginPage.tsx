@@ -80,29 +80,6 @@ export const LoginPage = () => {
               {loading ? 'Загрузка...' : 'Войти'}
             </Button>
           </form>
-
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
-                Или войти через
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            <Button variant="outline" onClick={() => handleSocialLogin('google')} className="w-full">
-              <span className="font-bold text-red-500">G</span>
-            </Button>
-            <Button variant="outline" onClick={() => handleSocialLogin('yandex')} className="w-full">
-              <span className="font-bold text-red-600">Я</span>
-            </Button>
-            <Button variant="outline" onClick={() => handleSocialLogin('vk')} className="w-full">
-              <span className="font-bold text-blue-500">VK</span>
-            </Button>
-          </div>
         </CardContent>
         <CardFooter className="flex flex-col space-y-4">
           <div className="text-sm text-center text-muted-foreground">
