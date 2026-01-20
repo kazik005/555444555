@@ -134,6 +134,8 @@ server {
 Активируйте сайт и перезапустите Nginx:
 
 ```bash
+# Удаляем старую ссылку, если она существует, и создаем новую
+sudo rm -f /etc/nginx/sites-enabled/m-etod.ru
 sudo ln -s /etc/nginx/sites-available/m-etod.ru /etc/nginx/sites-enabled/
 sudo nginx -t
 sudo systemctl restart nginx
