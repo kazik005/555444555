@@ -42,7 +42,8 @@ import {
   RefreshCcw, 
   Save,
   ExternalLink,
-  Star
+  Star,
+  Coins
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
@@ -273,6 +274,28 @@ export const ManageNews = () => {
       toast.success(`Загружено ${items.length} новостей`);
     } catch (error) {
       toast.error('Ошибка парсинга');
+    } finally {
+      setParsingBanki(false);
+    }
+  };
+
+  const parseFromCrypto = async () => {
+    setParsingBanki(true); // Reuse state for simplicity
+    try {
+      const { links } = await (blink.data as any).scrape('https://forklog.com/news');
+      
+      const items: ParsedNews[] = links
+        .filter((l: any) => l.url.includes('/news/') && l.text && l.text.length > 20)
+        .slice(0, 5)
+        .map((l: any) => ({
+          title: l.text,
+          url: l.url.startsWith('http') ? l.url : `https://forklog.com${l.url}`
+        }));
+
+      setParsedItems(prev => [...items, ...prev]);
+      toast.success(`Загружено ${items.length} крипто-новостей`);
+    } catch (error) {
+      toast.error('Ошибка парсинга крипто');
     } finally {
       setParsingBanki(false);
     }
@@ -594,6 +617,10 @@ export const ManageNews = () => {
                 <Button variant="outline" size="sm" onClick={parseFromBanki} disabled={parsingBanki} className="gap-2">
                   {parsingBanki ? <Loader2 className="w-4 h-4 animate-spin" /> : <Globe className="w-4 h-4" />}
                   Banki.ru
+                </Button>
+                <Button variant="outline" size="sm" onClick={parseFromCrypto} disabled={parsingBanki} className="gap-2">
+                  {parsingBanki ? <Loader2 className="w-4 h-4 animate-spin" /> : <Coins className="w-4 h-4" />}
+                  ForkLog (Крипто)
                 </Button>
                 <span className="text-xs text-muted-foreground">или вставьте ссылку на любую статью</span>
               </div>

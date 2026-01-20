@@ -34,7 +34,7 @@ export const Navbar = () => {
     { name: 'Статьи', href: '/articles', icon: FileText },
     { name: 'Бизнес идеи', href: '/articles?category=business', icon: Sparkles },
     { name: 'Промокоды', href: '/promos', icon: Ticket },
-    { name: 'Крипто', href: '/crypto', icon: Coins },
+    { name: 'Крипто', href: '/news', icon: Coins },
     { name: 'Новости', href: '/news', icon: Newspaper },
     { name: 'Форум', href: '/forum', icon: MessageSquare },
     { name: 'Курсы валют', href: '/rates', icon: TrendingUp },

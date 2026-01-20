@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { TrendingUp, TrendingDown, Coins, ArrowRightLeft } from 'lucide-react';
 import { blink } from '../../lib/blink';
+import { cn } from '../../lib/utils';
 
 interface CryptoRate {
   id: string;
@@ -95,5 +96,3 @@ export const CryptoRates = () => {
     </div>
   );
 };
-
-import { cn } from "../../lib/utils";
