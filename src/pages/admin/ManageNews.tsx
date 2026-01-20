@@ -50,6 +50,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { Switch } from '../../components/ui/switch';
+import { slugify } from '../../utils/slugify';
 
 interface News {
   id: string;
@@ -346,7 +347,7 @@ export const ManageNews = () => {
     }
 
     try {
-      const slug = generateSlug(item.title) + '-' + Date.now().toString().slice(-4);
+      const slug = slugify(item.title) + '-' + Date.now().toString().slice(-4);
       const db = blink.db as any;
       await db.news.create({
         title: item.title,
@@ -397,10 +398,11 @@ export const ManageNews = () => {
                   placeholder="Заголовок новости" 
                   value={formData.title}
                   onChange={(e) => {
+                    const title = e.target.value;
                     setFormData({ 
                       ...formData, 
-                      title: e.target.value,
-                      slug: generateSlug(e.target.value)
+                      title,
+                      slug: editingId ? formData.slug : slugify(title)
                     });
                   }}
                 />
