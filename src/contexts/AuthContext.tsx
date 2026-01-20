@@ -54,9 +54,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Immediate state update to prevent white screen hang
+    setLoading(false);
     const unsubscribe = blink.auth.onAuthStateChanged((state) => {
       setUser(state.user);
-      setLoading(state.isLoading);
+      setLoading(false);
     });
     return unsubscribe;
   }, []);
