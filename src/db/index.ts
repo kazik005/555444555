@@ -67,5 +67,8 @@ export const dbAdapter = {
     create: (data: any) => fetchApi('/forum-topics', { method: 'POST', body: JSON.stringify(data) }),
     update: (id: number, data: any) => fetchApi(`/forum-topics/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     delete: (id: number) => fetchApi(`/forum-topics/${id}`, { method: 'DELETE' }),
+  },
+  externalNews: {
+    list: (type: 'finance' | 'crypto') => fetchApi(`/news-parse/news/external?type=${type}`),
   }
 };

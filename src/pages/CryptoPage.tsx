@@ -3,8 +3,29 @@ import { Coins, TrendingUp, Info } from 'lucide-react';
 import { CryptoRates } from '../components/finance/CryptoRates';
 import { CryptoConverter } from '../components/finance/CryptoConverter';
 import { Card } from '../components/ui/card';
+import { useEffect, useState } from 'react';
+import { dbAdapter } from '../db';
+import { ArrowRight, Sparkles } from 'lucide-react';
 
 export const CryptoPage = () => {
+  const [externalNews, setExternalNews] = useState<any[]>([]);
+  const [loadingNews, setLoadingNews] = useState(false);
+
+  useEffect(() => {
+    const fetchNews = async () => {
+      setLoadingNews(true);
+      try {
+        const data = await (dbAdapter as any).externalNews.list('crypto');
+        setExternalNews(data);
+      } catch (error) {
+        console.error('Failed to fetch crypto news:', error);
+      } finally {
+        setLoadingNews(false);
+      }
+    };
+    fetchNews();
+  }, []);
+
   return (
     <div className="container mx-auto px-4 py-12">
       {/* Header */}
@@ -32,6 +53,31 @@ export const CryptoPage = () => {
           </div>
           <div>
             <CryptoConverter />
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-6 h-6 text-yellow-500" />
+            <h2 className="text-2xl font-bold">Крипто-новости</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {loadingNews ? (
+               Array(3).fill(0).map((_, i) => (
+                <Card key={`ext-skeleton-${i}`} className="animate-pulse bg-muted/30 h-[200px]" />
+              ))
+            ) : externalNews.map((item, idx) => (
+              <Card key={idx} className="p-4 border-none bg-muted/20 hover:bg-muted/30 transition-colors">
+                <div className="text-[10px] font-bold text-yellow-600 uppercase mb-2">{item.source}</div>
+                <h3 className="font-bold mb-2 line-clamp-2 leading-tight h-10">{item.title}</h3>
+                <p className="text-xs text-muted-foreground line-clamp-3 mb-4">{item.description}</p>
+                <div className="flex items-center justify-between">
+                  <a href={item.link} target="_blank" rel="noopener noreferrer" className="text-xs text-yellow-600 font-bold hover:underline flex items-center gap-1">
+                    Читать полностью <ArrowRight className="w-3 h-3" />
+                  </a>
+                </div>
+              </Card>
+            ))}
           </div>
         </div>
 

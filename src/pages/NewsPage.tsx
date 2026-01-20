@@ -5,7 +5,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../compone
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Newspaper, Calendar, ArrowRight, Search, Filter } from 'lucide-react';
+import { Newspaper, Calendar, ArrowRight, Search, Filter, Sparkles } from 'lucide-react';
 import { format, isValid } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import {
@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../components/ui/select';
+import { ShareButtons } from '../components/ShareButtons';
 
 interface News {
   id: string;
@@ -43,6 +44,23 @@ export const NewsPage = () => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [externalNews, setExternalNews] = useState<any[]>([]);
+  const [loadingExternal, setLoadingExternal] = useState(false);
+
+  useEffect(() => {
+    const fetchExternal = async () => {
+      setLoadingExternal(true);
+      try {
+        const data = await (dbAdapter as any).externalNews.list('finance');
+        setExternalNews(data);
+      } catch (error) {
+        console.error('Failed to fetch external news:', error);
+      } finally {
+        setLoadingExternal(false);
+      }
+    };
+    fetchExternal();
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -97,6 +115,31 @@ export const NewsPage = () => {
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
           Актуальные новости из мира финансов, бизнеса и экономики
         </p>
+      </div>
+
+      <div className="mb-16">
+        <div className="flex items-center gap-2 mb-6">
+          <Sparkles className="w-6 h-6 text-primary" />
+          <h2 className="text-2xl font-bold">Мировые финансовые новости</h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {loadingExternal ? (
+             Array(3).fill(0).map((_, i) => (
+              <Card key={`ext-skeleton-${i}`} className="animate-pulse bg-muted/30 h-[200px]" />
+            ))
+          ) : externalNews.map((item, idx) => (
+            <Card key={idx} className="p-4 border-none bg-muted/20 hover:bg-muted/30 transition-colors">
+              <div className="text-[10px] font-bold text-primary uppercase mb-2">{item.source}</div>
+              <h3 className="font-bold mb-2 line-clamp-2 leading-tight h-10">{item.title}</h3>
+              <p className="text-xs text-muted-foreground line-clamp-3 mb-4">{item.description}</p>
+              <div className="flex items-center justify-between">
+                <a href={item.link} target="_blank" rel="noopener noreferrer" className="text-xs text-primary font-bold hover:underline flex items-center gap-1">
+                  Читать на источнике <ArrowRight className="w-3 h-3" />
+                </a>
+              </div>
+            </Card>
+          ))}
+        </div>
       </div>
 
       <div>
