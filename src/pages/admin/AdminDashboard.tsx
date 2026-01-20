@@ -15,6 +15,16 @@ import { Button } from '../../components/ui/button';
 import { toast } from 'react-hot-toast';
 
 export const AdminDashboard = () => {
+  const [stats, setStats] = useState({
+    offers: 0,
+    articles: 0,
+    topics: 0,
+    categories: 0,
+    news: 0
+  });
+  const [loading, setLoading] = useState(true);
+  const [isSeeding, setIsSeeding] = useState(false);
+
   const fetchStats = async () => {
     try {
       const db = blink.db as any;
