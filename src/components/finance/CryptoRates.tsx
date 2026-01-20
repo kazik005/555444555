@@ -25,7 +25,7 @@ export const CryptoRates = () => {
         try {
           data = await db.cryptoRates.list();
         } catch (dbError) {
-          console.warn('Database table cryptoRates might not exist yet:', dbError);
+          // Silent fallback to avoid console noise
         }
         
         if (data.length === 0) {
