@@ -75,6 +75,7 @@ export const dbAdapter = {
     delete: async (id: number) => {
       return await db.delete(schema.offers).where(eq(schema.offers.id, id));
     }
+  },
   affiliates: {
     list: async (params?: any) => {
       return await db.query.affiliates.findMany(params);
