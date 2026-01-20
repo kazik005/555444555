@@ -55,7 +55,8 @@ export const ManageCategories = () => {
 
   const fetchCategories = async () => {
     try {
-      const data = await blink.db.categories.list({ orderBy: { type: 'asc' } });
+      const db = blink.db as any;
+      const data = await db.categories.list({ orderBy: { type: 'asc' } });
       setCategories(data as Category[]);
     } catch (error) {
       console.error('Failed to fetch categories:', error);
@@ -77,6 +78,7 @@ export const ManageCategories = () => {
 
     try {
       setLoading(true);
+      const db = blink.db as any;
       const dataToSave = {
         name: formData.name,
         slug: formData.slug,
@@ -86,10 +88,10 @@ export const ManageCategories = () => {
       };
 
       if (editingId) {
-        await blink.db.categories.update(editingId, dataToSave);
+        await db.categories.update(editingId, dataToSave);
         toast.success('Категория обновлена');
       } else {
-        await blink.db.categories.create(dataToSave);
+        await db.categories.create(dataToSave);
         toast.success('Категория создана');
       }
       setIsDialogOpen(false);
@@ -117,7 +119,8 @@ export const ManageCategories = () => {
   const handleDelete = async (id: string) => {
     if (!window.confirm('Вы уверены?')) return;
     try {
-      await blink.db.categories.delete(id);
+      const db = blink.db as any;
+      await db.categories.delete(id);
       toast.success('Категория удалена');
       fetchCategories();
     } catch (error) {

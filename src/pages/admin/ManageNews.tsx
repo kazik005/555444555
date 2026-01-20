@@ -111,9 +111,10 @@ export const ManageNews = () => {
 
   const fetchData = async () => {
     try {
+      const db = blink.db as any;
       const [newsData, catsData] = await Promise.all([
-        blink.db.news.list({ orderBy: { created_at: 'desc' } }),
-        blink.db.categories.list({ where: { type: 'news' } })
+        db.news.list({ orderBy: { created_at: 'desc' } }),
+        db.categories.list({ where: { type: 'news' } })
       ]);
       setNews(newsData as News[]);
       setCategories(catsData as Category[]);
@@ -147,6 +148,7 @@ export const ManageNews = () => {
 
     try {
       setLoading(true);
+      const db = blink.db as any;
       const dataToSave = {
         title: formData.title,
         slug: formData.slug,
@@ -163,10 +165,10 @@ export const ManageNews = () => {
       };
 
       if (editingId) {
-        await blink.db.news.update(editingId, dataToSave);
+        await db.news.update(editingId, dataToSave);
         toast.success('Новость обновлена');
       } else {
-        await blink.db.news.create(dataToSave);
+        await db.news.create(dataToSave);
         toast.success('Новость опубликована');
       }
       setIsDialogOpen(false);
@@ -201,7 +203,8 @@ export const ManageNews = () => {
   const handleDelete = async (id: string) => {
     if (!window.confirm('Удалить эту новость?')) return;
     try {
-      await blink.db.news.delete(id);
+      const db = blink.db as any;
+      await db.news.delete(id);
       toast.success('Новость удалена');
       fetchData();
     } catch (error) {
@@ -235,7 +238,7 @@ export const ManageNews = () => {
 
     setParsingUrl(true);
     try {
-      const { markdown, metadata } = await blink.data.scrape(customUrl);
+      const { markdown, metadata } = await (blink.data as any).scrape(customUrl);
       
       const newItem: ParsedNews = {
         title: metadata?.title || 'Без названия',
@@ -256,12 +259,12 @@ export const ManageNews = () => {
   const parseFromBanki = async () => {
     setParsingBanki(true);
     try {
-      const { links } = await blink.data.scrape('https://www.banki.ru/news/');
+      const { links } = await (blink.data as any).scrape('https://www.banki.ru/news/');
       
       const items: ParsedNews[] = links
-        .filter(l => l.url.includes('/news/daytheme/') || l.url.includes('/news/lenta/'))
+        .filter((l: any) => l.url.includes('/news/daytheme/') || l.url.includes('/news/lenta/'))
         .slice(0, 5)
-        .map(l => ({
+        .map((l: any) => ({
           title: l.text || 'Новость',
           url: l.url.startsWith('http') ? l.url : `https://www.banki.ru${l.url}`
         }));
@@ -279,10 +282,13 @@ export const ManageNews = () => {
     const item = parsedItems[index];
     setRewriting(item.url);
     try {
-      const { markdown } = await blink.data.scrape(item.url);
+      const { markdown } = await (blink.data as any).scrape(item.url);
       
-      const { text } = await blink.ai.generateText({
-        prompt: `Перепиши следующую новость для финансового портала. Сделай текст уникальным, сохрани факты. Отвечай на русском языке:\n\n${markdown.slice(0, 4000)}`,
+      const { text } = await (blink.ai as any).generateText({
+        messages: [
+          { role: 'system', content: 'Ты профессиональный финансовый редактор. Твоя задача - переписать новость уникально, сохранив все факты. Отвечай на русском языке.' },
+          { role: 'user', content: `Перепиши следующую новость:\n\n${markdown.slice(0, 4000)}` }
+        ],
       });
 
       const lines = text.split('\n');
@@ -318,8 +324,8 @@ export const ManageNews = () => {
 
     try {
       const slug = generateSlug(item.title) + '-' + Date.now().toString().slice(-4);
-
-      await blink.db.news.create({
+      const db = blink.db as any;
+      await db.news.create({
         title: item.title,
         slug,
         content: item.rewrittenContent,
@@ -520,7 +526,7 @@ export const ManageNews = () => {
                         {categories.find(c => c.id === item.category_id)?.name || 'N/A'}
                       </TableCell>
                       <TableCell className="text-xs">
-                        {format(new Date(item.created_at), 'dd.MM.yyyy HH:mm', { locale: ru })}
+                        {item.created_at ? format(new Date(item.created_at), 'dd.MM.yyyy HH:mm', { locale: ru }) : 'N/A'}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1.5">

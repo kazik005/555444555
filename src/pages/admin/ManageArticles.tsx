@@ -69,9 +69,10 @@ export const ManageArticles = () => {
 
   const fetchData = async () => {
     try {
+      const db = blink.db as any;
       const [articlesData, catsData] = await Promise.all([
-        blink.db.articles.list({ orderBy: { created_at: 'desc' } }),
-        blink.db.categories.list({ where: { type: 'article' } })
+        db.articles.list({ orderBy: { created_at: 'desc' } }),
+        db.categories.list({ where: { type: 'article' } })
       ]);
       setArticles(articlesData as Article[]);
       setCategories(catsData as Category[]);
@@ -95,6 +96,7 @@ export const ManageArticles = () => {
 
     try {
       setLoading(true);
+      const db = blink.db as any;
       const dataToSave = {
         title: formData.title,
         slug: formData.slug,
@@ -106,10 +108,10 @@ export const ManageArticles = () => {
       };
 
       if (editingId) {
-        await blink.db.articles.update(editingId, dataToSave);
+        await db.articles.update(editingId, dataToSave);
         toast.success('Статья обновлена');
       } else {
-        const newArt = await blink.db.articles.create(dataToSave);
+        const newArt = await db.articles.create(dataToSave);
         toast.success('Статья создана');
         // Notify IndexNow for SEO
         integrateIndexNow(`${window.location.origin}/articles/${dataToSave.slug}`);
@@ -141,7 +143,8 @@ export const ManageArticles = () => {
   const handleDelete = async (id: string) => {
     if (!window.confirm('Вы уверены?')) return;
     try {
-      await blink.db.articles.delete(id);
+      const db = blink.db as any;
+      await db.articles.delete(id);
       toast.success('Статья удалена');
       fetchData();
     } catch (error) {
@@ -281,7 +284,7 @@ export const ManageArticles = () => {
                     {categories.find(c => c.id === art.category_id)?.name || 'N/A'}
                   </TableCell>
                   <TableCell className="text-xs">
-                    {format(new Date(art.created_at), 'dd.MM.yyyy', { locale: ru })}
+                    {art.created_at ? format(new Date(art.created_at), 'dd.MM.yyyy', { locale: ru }) : 'N/A'}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1.5">

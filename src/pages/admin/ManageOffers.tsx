@@ -67,9 +67,10 @@ export const ManageOffers = () => {
 
   const fetchData = async () => {
     try {
+      const db = blink.db as any;
       const [offersData, catsData] = await Promise.all([
-        blink.db.offers.list(),
-        blink.db.categories.list({ where: { type: 'offer' } })
+        db.offers.list(),
+        db.categories.list({ where: { type: 'offer' } })
       ]);
       setOffers(offersData as Offer[]);
       setCategories(catsData as Category[]);
@@ -93,6 +94,7 @@ export const ManageOffers = () => {
 
     try {
       setLoading(true);
+      const db = blink.db as any;
       const dataToSave = {
         title: formData.title,
         category_id: formData.category_id,
@@ -105,10 +107,10 @@ export const ManageOffers = () => {
       };
 
       if (editingId) {
-        await blink.db.offers.update(editingId, dataToSave);
+        await db.offers.update(editingId, dataToSave);
         toast.success('Оффер обновлен');
       } else {
-        await blink.db.offers.create(dataToSave);
+        await db.offers.create(dataToSave);
         toast.success('Оффер создан');
       }
       setIsDialogOpen(false);
@@ -139,7 +141,8 @@ export const ManageOffers = () => {
   const handleDelete = async (id: string) => {
     if (!window.confirm('Вы уверены?')) return;
     try {
-      await blink.db.offers.delete(id);
+      const db = blink.db as any;
+      await db.offers.delete(id);
       toast.success('Оффер удален');
       fetchData();
     } catch (error) {
