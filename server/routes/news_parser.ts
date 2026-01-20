@@ -3,10 +3,15 @@ import axios from 'axios';
 import { XMLParser } from 'fast-xml-parser';
 import * as cheerio from 'cheerio';
 import { dbAdapter } from '../db/server.js';
-import { replit } from "@replit/ai-sdk";
+import OpenAI from 'openai';
 
 const router = express.Router();
 const parser = new XMLParser();
+
+const openai = new OpenAI({
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+});
 
 const FEEDS = {
   finance: [
@@ -23,7 +28,7 @@ const FEEDS = {
 
 async function rewriteWithAI(title: string, content: string) {
   try {
-    const { text } = await replit.ai.generateText({
+    const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
         {
@@ -37,6 +42,7 @@ async function rewriteWithAI(title: string, content: string) {
       ],
       response_format: { type: "json_object" }
     });
+    const text = response.choices[0]?.message?.content || '{}';
     return JSON.parse(text);
   } catch (error) {
     console.error("AI Rewrite error:", error);
