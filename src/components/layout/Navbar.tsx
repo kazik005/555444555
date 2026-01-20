@@ -110,8 +110,6 @@ export const Navbar = () => {
                 M
               </div>
               <div className="flex flex-col">
-// Removing explicit mention of Blink as a brand where not necessary for technical functionality
-// The variable name 'blink' remains for SDK compatibility but UI text is updated
                 <span className="text-xl font-black tracking-tight bg-gradient-to-r from-primary via-primary to-accent bg-clip-text text-transparent hidden sm:block leading-none">
                   M-etod Hub
                 </span>
