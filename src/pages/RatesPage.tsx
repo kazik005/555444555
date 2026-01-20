@@ -6,11 +6,11 @@ import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 
 interface Rate {
-  id: string;
+  id: number;
   code: string;
   name: string;
   rate: number;
-  updated_at: string;
+  updatedAt: string | null;
 }
 
 export const RatesPage = () => {
