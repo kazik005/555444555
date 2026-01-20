@@ -42,6 +42,5 @@ VITE_BLINK_PROJECT_ID = "metod-finance-hub-vb5rh5y0"
 
 [deployment]
 deploymentTarget = "static"
-run = ["npm", "run", "preview"]
 build = ["npm", "run", "build"]
 publicDir = "dist"
