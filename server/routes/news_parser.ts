@@ -8,10 +8,10 @@ import OpenAI from 'openai';
 const router = express.Router();
 const parser = new XMLParser();
 
-const openai = new OpenAI({
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+const openai = (process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY) ? new OpenAI({
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY,
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-});
+}) : null;
 
 const FEEDS = {
   finance: [
@@ -27,6 +27,10 @@ const FEEDS = {
 };
 
 async function rewriteWithAI(title: string, content: string) {
+  if (!openai) {
+    console.warn("OpenAI client not initialized. Skipping AI rewrite.");
+    return { title: title + " (Draft)", content };
+  }
   try {
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
