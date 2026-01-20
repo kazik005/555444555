@@ -138,13 +138,15 @@ export const Navbar = () => {
             )}
 
             {/* Mobile Menu Button */}
-            <button
-              className="p-2 -mr-2 text-muted-foreground hover:text-primary transition-colors focus:outline-none"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label="Toggle menu"
-            >
-              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
+            <div className="lg:hidden flex items-center">
+              <button
+                className="p-2 -mr-2 text-muted-foreground hover:text-primary transition-colors focus:outline-none"
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                aria-label="Toggle menu"
+              >
+                {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              </button>
+            </div>
           </div>
         </div>
       </div>
