@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { blink } from '../lib/blink';
+import { dbAdapter } from '../db';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { FileText, Clock, User, ArrowRight } from 'lucide-react';
@@ -31,13 +31,12 @@ export const ArticlesPage = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const db = blink.db as any;
         const [articlesData, catsData] = await Promise.all([
-          db.articles.list({ where: { status: 'published' }, orderBy: { created_at: 'desc' } }).catch(() => []),
-          db.categories.list({ where: { type: 'article' } }).catch(() => [])
+          dbAdapter.articles.list({ where: (a: any, { eq }: any) => eq(a.status, 'published'), orderBy: { created_at: 'desc' } }).catch(() => []),
+          dbAdapter.categories.list({ where: (c: any, { eq }: any) => eq(c.type, 'article') }).catch(() => [])
         ]);
-        setArticles(articlesData as Article[]);
-        setCategories(catsData as Category[]);
+        setArticles(articlesData as any as Article[]);
+        setCategories(catsData as any as Category[]);
       } catch (error) {
         console.error('Failed to fetch articles:', error);
       } finally {

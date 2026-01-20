@@ -98,6 +98,9 @@ export const dbAdapter = {
     },
     update: async (id: number, data: any) => {
       return await db.update(schema.rates).set(data).where(eq(schema.rates.id, id));
+    },
+    delete: async (id: number) => {
+      return await db.delete(schema.rates).where(eq(schema.rates.id, id));
     }
   },
   promoCodes: {

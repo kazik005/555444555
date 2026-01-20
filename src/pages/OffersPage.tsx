@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { blink } from '../lib/blink';
+import { dbAdapter } from '../db';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -38,11 +38,11 @@ export const OffersPage = () => {
     const fetchData = async () => {
       try {
         const [offersData, catsData] = await Promise.all([
-          blink.db.offers.list(),
-          blink.db.categories.list({ where: { type: 'offer' } })
+          dbAdapter.offers.list(),
+          dbAdapter.categories.list({ where: (c: any, { eq }: any) => eq(c.type, 'offer') })
         ]);
-        setOffers(offersData as Offer[]);
-        setCategories(catsData as Category[]);
+        setOffers(offersData as any as Offer[]);
+        setCategories(catsData as any as Category[]);
       } catch (error) {
         console.error('Failed to fetch offers:', error);
       } finally {

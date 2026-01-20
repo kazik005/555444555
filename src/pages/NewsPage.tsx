@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { blink } from '../lib/blink';
+import { dbAdapter } from '../db';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -49,17 +49,16 @@ export const NewsPage = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const db = blink.db as any;
         const [newsData, catsData] = await Promise.all([
-          db.news.list({
-            where: { status: 'published' },
+          dbAdapter.news.list({
+            where: (n: any, { eq }: any) => eq(n.status, 'published'),
             orderBy: { created_at: 'desc' },
             limit: 50
           }).catch(() => []),
-          db.categories.list({ where: { type: 'news' } }).catch(() => [])
+          dbAdapter.categories.list({ where: (c: any, { eq }: any) => eq(c.type, 'news') }).catch(() => [])
         ]);
-        setNews(newsData as News[]);
-        setCategories(catsData as Category[]);
+        setNews(newsData as any as News[]);
+        setCategories(catsData as any as Category[]);
       } catch (error) {
         console.error('Failed to fetch news:', error);
       } finally {

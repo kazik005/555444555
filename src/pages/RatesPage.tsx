@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { blink } from '../lib/blink';
+import { dbAdapter } from '../db';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { TrendingUp, Clock, Info } from 'lucide-react';
 import { format } from 'date-fns';
@@ -20,8 +20,8 @@ export const RatesPage = () => {
   useEffect(() => {
     const fetchRates = async () => {
       try {
-        const data = await blink.db.currencyRates.list();
-        setRates(data as Rate[]);
+        const data = await dbAdapter.rates.list();
+        setRates(data as any as Rate[]);
       } catch (error) {
         console.error('Failed to fetch rates:', error);
       } finally {
@@ -59,7 +59,7 @@ export const RatesPage = () => {
                       <CardTitle className="text-lg">{rate.name}</CardTitle>
                       <div className="text-xs text-muted-foreground flex items-center gap-1">
                         <Clock className="w-3 h-3" />
-                        Обновлено: {format(new Date(rate.updated_at), 'dd.MM HH:mm', { locale: ru })}
+                        Обновлено: {rate.updatedAt ? format(new Date(rate.updatedAt), 'dd.MM HH:mm', { locale: ru }) : 'недавно'}
                       </div>
                     </div>
                   </div>

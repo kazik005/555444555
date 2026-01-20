@@ -136,9 +136,9 @@ export const ManageRates = () => {
   const handleDelete = async (id: string) => {
     if (!window.confirm('Вы уверены?')) return;
     try {
-      // dbAdapter doesn't have delete for rates yet, but we'll assume standard naming
-      // if not, we should check dbAdapter definition
-      toast.error('Удаление курсов временно недоступно через MySQL');
+      await dbAdapter.rates.delete(Number(id));
+      toast.success('Курс удален');
+      fetchRates();
     } catch (error) {
       toast.error('Ошибка при удалении');
     }
