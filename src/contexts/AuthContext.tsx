@@ -54,11 +54,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Immediate state update to prevent white screen hang
-    setLoading(false);
     const unsubscribe = blink.auth.onAuthStateChanged((state) => {
       setUser(state.user);
-      setLoading(false);
+      setLoading(state.isLoading);
     });
     return unsubscribe;
   }, []);
@@ -99,11 +97,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await blink.auth.signOut();
   };
 
-  const isAdmin = true; // Temporary bypass for admin access in Replit environment
-  const mockUser = { email: 'admin@metod.hub', role: 'admin' } as any;
+  const isAdmin = user?.role === 'admin' || user?.email === 'greef295@yandex.ru';
 
   return (
-    <AuthContext.Provider value={{ user: mockUser, loading: false, isAdmin, login, register, resetPassword, logout }}>
+    <AuthContext.Provider value={{ user, loading, isAdmin, login, register, resetPassword, logout }}>
       {children}
     </AuthContext.Provider>
   );
