@@ -153,45 +153,80 @@ sudo certbot --nginx -d m-etod.ru -d www.m-etod.ru
 ### Вариант Б: Установка собственного (купленного) SSL сертификата
 Если у вас есть свои файлы сертификата (`.crt` или `.pem`) и приватный ключ (`.key`), выполните следующие шаги:
 
-1. **Загрузите файлы на сервер** (например, в `/etc/nginx/ssl/`):
+1. **Создайте директорию для хранения ключей**:
 ```bash
 sudo mkdir -p /etc/nginx/ssl
-# Скопируйте туда ваши файлы m-etod.crt и m-etod.key
+sudo chmod 700 /etc/nginx/ssl
 ```
 
-2. **Отредактируйте конфигурацию Nginx**:
+2. **Загрузите файлы на сервер**:
+Вы можете использовать SCP, SFTP (FileZilla) или просто создать файлы вручную и вставить содержимое:
+```bash
+# Создаем файл сертификата
+sudo nano /etc/nginx/ssl/m-etod.crt
+# Вставьте содержимое вашего сертификата (включая CA-Bundle, если есть)
+
+# Создаем файл ключа
+sudo nano /etc/nginx/ssl/m-etod.key
+# Вставьте содержимое приватного ключа
+```
+
+3. **Установите права доступа** (безопасность крайне важна):
+```bash
+sudo chmod 600 /etc/nginx/ssl/m-etod.key
+sudo chmod 644 /etc/nginx/ssl/m-etod.crt
+```
+
+4. **Отредактируйте конфигурацию Nginx**:
 ```bash
 sudo nano /etc/nginx/sites-available/m-etod.ru
 ```
 
-3. **Замените блок `listen 80` на конфигурацию для 443 порта**:
+5. **Замените содержимое на этот блок** (полная конфигурация с HTTP -> HTTPS редиректом):
 ```nginx
+# Перенаправление с HTTP на HTTPS
 server {
     listen 80;
+    listen [::]:80;
     server_name m-etod.ru www.m-etod.ru;
-    return 301 https://$server_name$request_uri; # Перенаправление на HTTPS
+    return 301 https://$server_name$request_uri;
 }
 
+# Основной HTTPS сервер
 server {
-    listen 443 ssl;
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
     server_name m-etod.ru www.m-etod.ru;
 
-    ssl_certificate /etc/nginx/ssl/m-etod.crt; # Путь к сертификату
-    ssl_certificate_key /etc/nginx/ssl/m-etod.key; # Путь к ключу
+    # Пути к вашим файлам
+    ssl_certificate /etc/nginx/ssl/m-etod.crt;
+    ssl_certificate_key /etc/nginx/ssl/m-etod.key;
 
-    # Оптимизация SSL
+    # Современные настройки безопасности SSL (A+ рейтинг)
+    ssl_session_timeout 1d;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_tickets off;
     ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384;
+    ssl_prefer_server_ciphers off;
 
+    # HSTS (необязательно, но рекомендуется для SEO)
+    add_header Strict-Transport-Security "max-age=63072000" always;
+
+    # Проксирование Backend API
     location /api {
         proxy_pass http://localhost:5001;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
         proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
         proxy_cache_bypass $http_upgrade;
     }
 
+    # Раздача Frontend (React)
     location / {
         root /var/www/m-etod/dist;
         index index.html;
@@ -200,9 +235,12 @@ server {
 }
 ```
 
-4. **Проверьте и перезапустите Nginx**:
+6. **Проверка и активация**:
 ```bash
+# Проверка синтаксиса
 sudo nginx -t
+
+# Если всё OK, перезагрузка
 sudo systemctl restart nginx
 ```
 
