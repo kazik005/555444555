@@ -69,12 +69,20 @@ export const ManagePromoCodes = () => {
   const handleSubmit = async () => {
     if (!user) return;
     try {
-      const db = blink.db as any;
+      const dataToSave = {
+        storeName: formData.store_name,
+        code: formData.code,
+        discount: formData.discount,
+        description: formData.description,
+        expiryDate: formData.expiry_date,
+        link: formData.link
+      };
+      
       if (editingId) {
-        await db.promoCodes.update(editingId, { ...formData, user_id: user.id });
+        await dbAdapter.promoCodes.update(Number(editingId), dataToSave);
         toast.success('Обновлено');
       } else {
-        await db.promoCodes.create({ ...formData, user_id: user.id });
+        await dbAdapter.promoCodes.create(dataToSave);
         toast.success('Создано');
       }
       setIsDialogOpen(false);
@@ -90,8 +98,6 @@ export const ManagePromoCodes = () => {
     let totalImported = 0;
 
     try {
-      const db = blink.db as any;
-      
       for (const url of sources) {
         try {
           const response = await fetch(url);
@@ -105,28 +111,28 @@ export const ManagePromoCodes = () => {
           const rssItems = doc.getElementsByTagName("item");
           if (rssItems.length > 0) {
             items = Array.from(rssItems).map(item => ({
-              store_name: item.getElementsByTagName("title")[0]?.textContent?.split(':')[0] || 'RSS Источник',
+              storeName: item.getElementsByTagName("title")[0]?.textContent?.split(':')[0] || 'RSS Источник',
               code: 'RSS_PROMO',
               discount: 'Акция',
               description: item.getElementsByTagName("description")[0]?.textContent?.replace(/<[^>]*>?/gm, '').substring(0, 150) || '',
-              expiry_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+              expiryDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
               link: item.getElementsByTagName("link")[0]?.textContent || ''
             }));
           } else {
             // Парсинг Admitad XML
             const offers = doc.getElementsByTagName("offer");
             items = Array.from(offers).map((offer: any) => ({
-              store_name: offer.getElementsByTagName("name")[0]?.textContent || 'Партнер',
+              storeName: offer.getElementsByTagName("name")[0]?.textContent || 'Партнер',
               code: offer.getElementsByTagName("promocode")[0]?.textContent || offer.getElementsByTagName("coupon_code")[0]?.textContent || 'АКЦИЯ',
               discount: offer.getElementsByTagName("discount")[0]?.textContent || 'Выгода',
               description: offer.getElementsByTagName("description")[0]?.textContent?.replace(/<[^>]*>?/gm, '').substring(0, 150) || '',
-              expiry_date: (offer.getElementsByTagName("end_date")[0]?.textContent || '2026-12-31').split(' ')[0],
+              expiryDate: (offer.getElementsByTagName("end_date")[0]?.textContent || '2026-12-31').split(' ')[0],
               link: offer.getElementsByTagName("url")[0]?.textContent || ''
             }));
           }
 
           for (const p of items.slice(0, 20)) {
-            await db.promoCodes.create({ ...p, user_id: user?.id || 'system' });
+            await dbAdapter.promoCodes.create(p);
             totalImported++;
           }
         } catch (e) {
@@ -145,44 +151,10 @@ export const ManagePromoCodes = () => {
     }
   };
 
-  const addSource = () => {
-    if (newSource && !sources.includes(newSource)) {
-      setSources([...sources, newSource]);
-      setNewSource('');
-      toast.success('Источник добавлен');
-    }
-  };
-
-  const removeSource = (url: string) => {
-    setSources(sources.filter(s => s !== url));
-  };
-
-  useEffect(() => {
-    const lastSync = localStorage.getItem('last_xml_sync');
-    const oneHour = 60 * 60 * 1000;
-    
-    if (!lastSync || (Date.now() - parseInt(lastSync)) > oneHour) {
-      handleParse();
-    }
-  }, []);
-
-  const handleEdit = (p: PromoCode) => {
-    setEditingId(p.id);
-    setFormData({
-      store_name: p.store_name,
-      code: p.code,
-      discount: p.discount,
-      description: p.description,
-      expiry_date: p.expiry_date,
-      link: p.link
-    });
-    setIsDialogOpen(true);
-  };
-
   const handleDelete = async (id: string) => {
     if (!window.confirm('Удалить?')) return;
     try {
-      await (blink.db as any).promoCodes.delete(id);
+      await dbAdapter.promoCodes.delete(Number(id));
       toast.success('Удалено');
       fetchData();
     } catch (error) {

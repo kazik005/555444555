@@ -151,7 +151,7 @@ export const ManageAffiliates = () => {
   const handleDelete = async (id: string) => {
     if (!window.confirm('Удалить?')) return;
     try {
-      await (blink.db as any).affiliates.delete(id);
+      await dbAdapter.affiliates.delete(Number(id));
       toast.success('Удалено');
       fetchData();
     } catch (error) {
