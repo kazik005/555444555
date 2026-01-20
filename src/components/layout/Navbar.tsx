@@ -194,31 +194,32 @@ export const Navbar = () => {
       {/* Improved Mobile Menu Content */}
       <div 
         className={cn(
-          "fixed inset-y-0 right-0 top-16 w-full max-w-sm z-50 bg-background border-l shadow-2xl transition-all duration-300 ease-in-out sm:hidden overflow-y-auto",
+          "fixed inset-y-0 right-0 top-16 w-full max-w-sm z-50 bg-background/95 backdrop-blur-2xl border-l border-primary/10 shadow-2xl transition-all duration-500 ease-in-out sm:hidden overflow-y-auto",
           isMenuOpen ? "translate-x-0 opacity-100" : "translate-x-full opacity-0 pointer-events-none"
         )}
         style={{ height: 'calc(100vh - 4rem)' }}
       >
-        <div className="p-6 space-y-8 pb-32">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 pointer-events-none" />
+        <div className="p-6 space-y-8 pb-32 relative z-10">
           {/* User Status for Mobile */}
-          <div className="p-4 rounded-2xl bg-muted/30 border border-border/50">
+          <div className="p-5 rounded-2xl bg-gradient-to-br from-muted/50 to-muted/30 border border-primary/10 shadow-inner">
             {user ? (
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                  <UserCircle className="w-6 h-6 text-primary" />
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 border border-primary/20 flex items-center justify-center shadow-sm">
+                  <UserCircle className="w-7 h-7 text-primary" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold truncate">{user.displayName || user.email}</p>
-                  <p className="text-xs text-muted-foreground">Активный пользователь</p>
+                  <p className="text-sm font-black truncate text-foreground">{user.displayName || user.email}</p>
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground/70 font-bold">Активный профиль</p>
                 </div>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3">
                 <Link to="/login" onClick={() => setIsMenuOpen(false)} className="w-full">
-                  <Button variant="outline" className="w-full h-11">Войти</Button>
+                  <Button variant="outline" className="w-full h-12 border-primary/20 hover:bg-primary/5 rounded-xl font-bold">Войти</Button>
                 </Link>
                 <Link to="/register" onClick={() => setIsMenuOpen(false)} className="w-full">
-                  <Button className="w-full h-11">Регистрация</Button>
+                  <Button className="w-full h-12 bg-gradient-to-r from-primary to-accent hover:opacity-90 rounded-xl font-bold shadow-lg shadow-primary/20">Регистрация</Button>
                 </Link>
               </div>
             )}
@@ -226,33 +227,36 @@ export const Navbar = () => {
 
           {/* Grouped Navigation */}
           {navGroups.map((group, idx) => (
-            <div key={idx} className="space-y-3">
-              <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 px-2">
+            <div key={idx} className="space-y-4">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/60 px-2">
                 {group.label}
               </h3>
-              <div className="grid grid-cols-1 gap-1">
+              <div className="grid grid-cols-1 gap-2">
                 {group.items.map((item) => (
                   <Link
                     key={item.href}
                     to={item.href}
                     onClick={() => setIsMenuOpen(false)}
                     className={cn(
-                      "flex items-center justify-between p-3 rounded-xl transition-all active:scale-[0.98]",
+                      "flex items-center justify-between p-3.5 rounded-2xl transition-all duration-300 active:scale-[0.97]",
                       location.pathname === item.href 
-                        ? "bg-primary/10 text-primary shadow-sm" 
-                        : "text-muted-foreground hover:bg-muted/50"
+                        ? "bg-gradient-to-r from-primary/15 to-accent/10 text-primary shadow-sm border border-primary/10" 
+                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                     )}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-4">
                       <div className={cn(
-                        "w-8 h-8 rounded-lg flex items-center justify-center",
-                        location.pathname === item.href ? "bg-primary/20" : "bg-muted/50"
+                        "w-9 h-9 rounded-xl flex items-center justify-center shadow-sm transition-colors",
+                        location.pathname === item.href ? "bg-primary text-white shadow-primary/20" : "bg-muted/80"
                       )}>
-                        <item.icon className="w-4 h-4" />
+                        <item.icon className="w-4.5 h-4.5" />
                       </div>
-                      <span className="font-medium text-sm">{item.name}</span>
+                      <span className="font-bold text-sm tracking-tight">{item.name}</span>
                     </div>
-                    <ChevronRight className="w-4 h-4 opacity-30" />
+                    <ChevronRight className={cn(
+                      "w-4 h-4 transition-transform",
+                      location.pathname === item.href ? "translate-x-0.5 text-primary" : "opacity-20"
+                    )} />
                   </Link>
                 ))}
               </div>
@@ -260,16 +264,16 @@ export const Navbar = () => {
           ))}
 
           {isAdmin && (
-            <div className="pt-2 border-t border-border/50">
+            <div className="pt-4 border-t border-primary/10">
               <Link
                 to="/admin"
                 onClick={() => setIsMenuOpen(false)}
-                className="flex items-center gap-3 p-3 rounded-xl text-primary font-bold hover:bg-primary/5 transition-colors"
+                className="flex items-center gap-4 p-4 rounded-2xl bg-primary/5 text-primary font-black hover:bg-primary/10 transition-all border border-primary/10"
               >
-                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Settings className="w-4 h-4" />
+                <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
+                  <Settings className="w-4.5 h-4.5" />
                 </div>
-                <span className="text-sm">Админ панель</span>
+                <span className="text-sm tracking-tight">Панель управления</span>
               </Link>
             </div>
           )}
