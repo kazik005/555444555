@@ -10,4 +10,4 @@ export const blink = createClient({
       user: { permissions: ['forum.post'] }
     }
   },
-});
+}) as any;
