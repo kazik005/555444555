@@ -3,7 +3,7 @@
 Эта инструкция поможет вам развернуть проект на чистом сервере с доступом по SSH.
 
 ## 1. Обновление системы и установка зависимостей
-Зайдите на сервер и выполните команды для установки Node.js, Nginx и инструментов сборки:
+Зайдите на сервер и выполните команды для установки Node.js, Nginx, MySQL и инструментов сборки:
 
 ```bash
 # Обновление списка пакетов
@@ -11,14 +11,33 @@ sudo apt update && sudo apt upgrade -y
 
 # Установка Node.js 20 (рекомендуемая версия)
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-sudo apt install -y nodejs nginx git build-essential
+sudo apt install -y nodejs nginx git build-essential mysql-server
 
 # Проверка версий
 node -v
 npm -v
+mysql --version
 ```
 
-## 2. Подготовка директории проекта
+## 2. Настройка базы данных MySQL
+После установки MySQL необходимо создать базу данных и пользователя для приложения:
+
+```bash
+# Запуск настройки безопасности (необязательно, но рекомендуется)
+sudo mysql_secure_installation
+
+# Вход в консоль MySQL
+sudo mysql
+
+# Выполните следующие SQL-команды (замените 'ваш_пароль' на надежный пароль):
+CREATE DATABASE metodb;
+CREATE USER 'metoduser'@'localhost' IDENTIFIED BY 'ваш_пароль';
+GRANT ALL PRIVILEGES ON metodb.* TO 'metoduser'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
+```
+
+## 3. Подготовка директории проекта
 ```bash
 # Создаем папку для сайта
 sudo mkdir -p /var/www/m-etod
@@ -32,19 +51,19 @@ git clone <URL_ВАШЕГО_РЕПОЗИТОРИЯ> .
 npm install
 ```
 
-## 3. Настройка переменных окружения
+## 4. Настройка переменных окружения
 Создайте файл `.env` в корневой папке проекта:
 
 ```bash
 nano .env
 ```
 
-Скопируйте и вставьте туда следующие переменные (замените значения на ваши реальные данные):
+Скопируйте и вставьте туда следующие переменные (используйте данные созданной БД):
 
 ```env
 PORT=5001
-# URL вашей базы данных MySQL или PostgreSQL
-DATABASE_URL=mysql://user:password@localhost:3306/dbname
+# Пример строки подключения для MySQL
+DATABASE_URL=mysql://metoduser:ваш_пароль@localhost:3306/metodb
 # Ваш ключ OpenAI для генерации новостей
 OPENAI_API_KEY=sk-your-openai-key-here
 # Любая секретная строка для сессий
