@@ -1,47 +1,53 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import { Coins, TrendingUp, Info } from 'lucide-react';
 import { CryptoRates } from '../components/finance/CryptoRates';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
-import { Coins, TrendingUp, ShieldCheck, Wallet } from 'lucide-react';
+import { CryptoConverter } from '../components/finance/CryptoConverter';
+import { Card } from '../components/ui/card';
 
 export const CryptoPage = () => {
   return (
-    <div className="container mx-auto px-4 py-12 space-y-12">
-      <div className="text-center space-y-4">
-        <h1 className="text-4xl font-bold">Криптовалютный монитор</h1>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
-          Актуальные курсы популярных криптовалют и аналитика рынка в реальном времени.
+    <div className="container mx-auto px-4 py-12">
+      {/* Header */}
+      <div className="text-center mb-12">
+        <div className="inline-flex items-center gap-2 bg-yellow-500/10 px-4 py-2 rounded-full mb-4">
+          <Coins className="w-5 h-5 text-yellow-500" />
+          <span className="text-sm font-semibold text-yellow-600">Криптовалюты</span>
+        </div>
+        <h1 className="text-4xl font-bold mb-4">Крипто-мониторинг</h1>
+        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          Актуальные курсы, аналитика и инструменты для работы с криптовалютами
         </p>
       </div>
 
-      <CryptoRates />
+      <div className="space-y-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-6">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="p-2 rounded-lg bg-yellow-500/10">
+                <TrendingUp className="w-6 h-6 text-yellow-500" />
+              </div>
+              <h2 className="text-2xl font-bold">Рыночные котировки</h2>
+            </div>
+            <CryptoRates />
+          </div>
+          <div>
+            <CryptoConverter />
+          </div>
+        </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <Card className="border-none shadow-lg bg-muted/30">
-          <CardHeader>
-            <ShieldCheck className="w-10 h-10 text-primary mb-2" />
-            <CardTitle>Безопасность</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Советы по безопасному хранению активов и выбору кошельков.</p>
-          </CardContent>
-        </Card>
-        <Card className="border-none shadow-lg bg-muted/30">
-          <CardHeader>
-            <TrendingUp className="w-10 h-10 text-green-500 mb-2" />
-            <CardTitle>Аналитика</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Ежедневные обзоры рынка и прогнозы от наших экспертов.</p>
-          </CardContent>
-        </Card>
-        <Card className="border-none shadow-lg bg-muted/30">
-          <CardHeader>
-            <Wallet className="w-10 h-10 text-blue-500 mb-2" />
-            <CardTitle>Инвестиции</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Подборки перспективных проектов и стратегии портфельного инвестирования.</p>
-          </CardContent>
+        <Card className="bg-primary/5 border-none p-6 mt-12">
+          <div className="flex items-start gap-4">
+            <div className="mt-1 bg-primary/10 p-2 rounded-lg">
+              <Info className="w-5 h-5 text-primary" />
+            </div>
+            <div>
+              <h4 className="font-bold text-foreground">Информация о данных</h4>
+              <p className="text-sm text-muted-foreground leading-relaxed mt-1">
+                Данные по криптовалютам обновляются в режиме реального времени и предоставляются ведущими мировыми биржами. 
+                Пожалуйста, помните, что инвестиции в криптовалюты сопряжены с высокими рисками.
+              </p>
+            </div>
+          </div>
         </Card>
       </div>
     </div>

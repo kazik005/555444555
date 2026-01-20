@@ -5,11 +5,9 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../compone
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Newspaper, Calendar, Eye, ArrowRight, Search, Filter, Coins } from 'lucide-react';
+import { Newspaper, Calendar, ArrowRight, Search, Filter } from 'lucide-react';
 import { format, isValid } from 'date-fns';
 import { ru } from 'date-fns/locale';
-import { CryptoRates } from '../components/finance/CryptoRates';
-import { CryptoConverter } from '../components/finance/CryptoConverter';
 import {
   Select,
   SelectContent,
@@ -93,38 +91,16 @@ export const NewsPage = () => {
       <div className="text-center mb-12">
         <div className="inline-flex items-center gap-2 bg-primary/10 px-4 py-2 rounded-full mb-4">
           <Newspaper className="w-5 h-5 text-primary" />
-          <span className="text-sm font-semibold text-primary">Новости и Крипто</span>
+          <span className="text-sm font-semibold text-primary">Новости</span>
         </div>
-        <h1 className="text-4xl font-bold mb-4">Новости и Аналитика</h1>
+        <h1 className="text-4xl font-bold mb-4">Лента новостей</h1>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          Актуальные новости из мира финансов, крипто-индустрии и экономики
+          Актуальные новости из мира финансов, бизнеса и экономики
         </p>
       </div>
 
-      <div className="mb-16 space-y-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-6">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="p-2 rounded-lg bg-yellow-500/10">
-                <Coins className="w-6 h-6 text-yellow-500" />
-              </div>
-              <h2 className="text-2xl font-bold">Криптовалютный монитор</h2>
-            </div>
-            <CryptoRates />
-          </div>
-          <div>
-            <CryptoConverter />
-          </div>
-        </div>
-      </div>
-
-      <div className="border-t pt-12">
+      <div>
         {/* Filters */}
-        <div className="flex items-center gap-2 mb-8">
-          <Newspaper className="w-6 h-6 text-primary" />
-          <h2 className="text-2xl font-bold">Лента новостей</h2>
-        </div>
-        
         <div className="flex flex-col md:flex-row gap-4 mb-8">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />

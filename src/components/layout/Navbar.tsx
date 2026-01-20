@@ -83,7 +83,7 @@ export const Navbar = () => {
       label: 'Инструменты и Рынок',
       items: [
         { name: 'Курсы валют', href: '/rates', icon: TrendingUp, key: 'rates' },
-        { name: 'Крипто', href: '/news', icon: Coins, key: 'crypto' },
+        { name: 'Крипто', href: '/crypto', icon: Coins, key: 'crypto' },
         { name: 'Новости', href: '/news', icon: Newspaper, key: 'news' },
       ]
     },
