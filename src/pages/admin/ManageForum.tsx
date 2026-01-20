@@ -196,7 +196,7 @@ export const ManageForum = () => {
 
   const handleEditTopic = (topic: Topic) => {
     setEditingTopicId(topic.id);
-    setTopicForm({ title: topic.title, category_id: topic.category_id, content: '' });
+    setTopicForm({ title: topic.title, category_id: topic.category_id, content: '', image_url: (topic as any).image_url || '' });
     setIsTopicDialogOpen(true);
   };
 
@@ -216,7 +216,7 @@ export const ManageForum = () => {
 
   const resetTopicForm = () => {
     setEditingTopicId(null);
-    setTopicForm({ title: '', category_id: '', content: '' });
+    setTopicForm({ title: '', category_id: '', content: '', image_url: '' });
   };
 
   const handleApproveTopic = async (id: string) => {
@@ -374,6 +374,8 @@ export const ManageForum = () => {
                     </Button>
                   </div>
                 </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Категория</label>
                   <Select 
                     value={topicForm.category_id} 
                     onValueChange={(val) => setTopicForm({ ...topicForm, category_id: val })}

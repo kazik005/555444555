@@ -360,6 +360,8 @@ export const ManageCrypto = () => {
                   </Button>
                 </div>
               </div>
+              <div className="col-span-2 space-y-2">
+                <label className="text-sm font-medium">Контент *</label>
                 <Textarea className="min-h-[200px]" value={formData.content} onChange={(e) => setFormData({...formData, content: e.target.value})} />
               </div>
             </div>
