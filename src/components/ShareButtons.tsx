@@ -4,8 +4,9 @@ import {
   Share2, 
   MessageCircle, 
   Twitter, 
-  Facebook, 
-  Link as LinkIcon 
+  Link as LinkIcon,
+  MessageSquareMore,
+  Smartphone
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { toast } from 'react-hot-toast';
@@ -26,7 +27,7 @@ export const ShareButtons: React.FC<ShareButtonsProps> = ({
     url: url.startsWith('http') ? url : window.location.origin + url
   };
 
-  const handleShare = async (platform: string) => {
+  const handleShare = (platform: string) => {
     const encodedUrl = encodeURIComponent(shareData.url);
     const encodedTitle = encodeURIComponent(shareData.title);
 
@@ -45,9 +46,18 @@ export const ShareButtons: React.FC<ShareButtonsProps> = ({
       case 'twitter':
         shareUrl = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`;
         break;
+      case 'max':
+        // Messenger Max (generic sharing intent or specific link if known, using generic for max)
+        shareUrl = `https://max.me/share?url=${encodedUrl}&text=${encodedTitle}`;
+        break;
+      case 'imo':
+        // IMO doesn't have a direct public web share URL like Telegram, 
+        // but we can use the imo:// protocol for mobile or a generic message
+        shareUrl = `imo://send?text=${encodedTitle}%20${encodedUrl}`;
+        break;
       case 'copy':
         try {
-          await navigator.clipboard.writeText(shareData.url);
+          navigator.clipboard.writeText(shareData.url);
           toast.success('Ссылка скопирована!');
           return;
         } catch (err) {
@@ -57,7 +67,12 @@ export const ShareButtons: React.FC<ShareButtonsProps> = ({
     }
 
     if (shareUrl) {
-      window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      // For imo protocol, we need to handle potential failure if app not installed
+      if (platform === 'imo') {
+        window.location.href = shareUrl;
+      } else {
+        window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      }
     }
   };
 
@@ -117,6 +132,26 @@ export const ShareButtons: React.FC<ShareButtonsProps> = ({
         title="Twitter"
       >
         <Twitter className="h-4 w-4" />
+      </Button>
+
+      <Button 
+        variant="outline" 
+        size="icon" 
+        className="h-8 w-8 rounded-full bg-orange-500/10 text-orange-500 hover:bg-orange-500 hover:text-white border-none"
+        onClick={() => handleShare('max')}
+        title="Messenger Max"
+      >
+        <MessageSquareMore className="h-4 w-4" />
+      </Button>
+
+      <Button 
+        variant="outline" 
+        size="icon" 
+        className="h-8 w-8 rounded-full bg-cyan-500/10 text-cyan-500 hover:bg-cyan-500 hover:text-white border-none"
+        onClick={() => handleShare('imo')}
+        title="IMO"
+      >
+        <Smartphone className="h-4 w-4" />
       </Button>
 
       <Button 
