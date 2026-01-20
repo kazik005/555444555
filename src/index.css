@@ -1,0 +1,106 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Lora:ital,wght@0,400..700;1,400..700&family=IBM+Plex+Mono:ital,wght@0,100..700;1,100..700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 50% 98%;
+    --foreground: 240 40% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 40% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 40% 10%;
+    --primary: 260 83% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 40% 95%;
+    --secondary-foreground: 240 40% 20%;
+    --muted: 240 30% 92%;
+    --muted-foreground: 240 10% 40%;
+    --accent: 250 83% 65%;
+    --accent-foreground: 240 40% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 30% 88%;
+    --input: 240 30% 88%;
+    --ring: 260 83% 58%;
+
+    --chart-1: 260 83% 58%;
+    --chart-2: 240 83% 58%;
+    --chart-3: 270 83% 58%;
+    --chart-4: 250 83% 58%;
+    --chart-5: 230 83% 58%;
+
+    --sidebar: 240 50% 98%;
+    --sidebar-foreground: 240 40% 10%;
+    --sidebar-primary: 260 83% 58%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 250 83% 65%;
+    --sidebar-accent-foreground: 240 40% 10%;
+    --sidebar-border: 240 30% 88%;
+    --sidebar-ring: 260 83% 58%;
+
+    --font-sans: 'Geist', sans-serif;
+    --font-mono: 'Geist Mono', monospace;
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 240 50% 5%;
+    --foreground: 240 40% 95%;
+    --card: 240 50% 8%;
+    --card-foreground: 240 40% 95%;
+    --popover: 240 50% 8%;
+    --popover-foreground: 240 40% 95%;
+    --primary: 260 83% 65%;
+    --primary-foreground: 240 50% 5%;
+    --secondary: 240 40% 12%;
+    --secondary-foreground: 240 40% 95%;
+    --muted: 240 40% 15%;
+    --muted-foreground: 240 10% 60%;
+    --accent: 250 83% 70%;
+    --accent-foreground: 240 40% 95%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 240 40% 95%;
+    --border: 240 40% 15%;
+    --input: 240 40% 15%;
+    --ring: 260 83% 65%;
+
+    --sidebar: 240 50% 8%;
+    --sidebar-foreground: 240 40% 95%;
+    --sidebar-primary: 260 83% 65%;
+    --sidebar-primary-foreground: 240 50% 5%;
+    --sidebar-accent: 240 40% 12%;
+    --sidebar-accent-foreground: 240 40% 95%;
+    --sidebar-border: 240 40% 15%;
+    --sidebar-ring: 260 83% 65%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    letter-spacing: var(--tracking-normal);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
