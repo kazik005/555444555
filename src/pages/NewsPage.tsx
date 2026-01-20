@@ -6,7 +6,7 @@ import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Newspaper, Calendar, Eye, ArrowRight, Search, Filter, Coins } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, isValid } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { CryptoRates } from '../components/finance/CryptoRates';
 import { CryptoConverter } from '../components/finance/CryptoConverter';
@@ -49,13 +49,14 @@ export const NewsPage = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
+        const db = blink.db as any;
         const [newsData, catsData] = await Promise.all([
-          (blink.db as any).news.list({
+          db.news.list({
             where: { status: 'published' },
             orderBy: { created_at: 'desc' },
             limit: 50
-          }),
-          (blink.db as any).categories.list({ where: { type: 'news' } })
+          }).catch(() => []),
+          db.categories.list({ where: { type: 'news' } }).catch(() => [])
         ]);
         setNews(newsData as News[]);
         setCategories(catsData as Category[]);
@@ -67,6 +68,11 @@ export const NewsPage = () => {
     };
     fetchData();
   }, []);
+
+  const formatDate = (dateString: string, formatStr: string = 'dd.MM.yy') => {
+    const date = new Date(dateString);
+    return isValid(date) ? format(date, formatStr, { locale: ru }) : 'Недавно';
+  };
 
   const filteredNews = news.filter(item => {
     const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -138,8 +144,8 @@ export const NewsPage = () => {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Все категории</SelectItem>
-                {categories.map(cat => (
-                  <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                {categories.map((cat, index) => (
+                  <SelectItem key={cat.id || `cat-${index}`} value={cat.id}>{cat.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -149,7 +155,7 @@ export const NewsPage = () => {
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3, 4, 5, 6].map(i => (
-              <Card key={i} className="animate-pulse bg-muted/30 h-[300px]" />
+              <Card key={`news-skeleton-${i}`} className="animate-pulse bg-muted/30 h-[300px]" />
             ))}
           </div>
         ) : filteredNews.length === 0 ? (
@@ -163,8 +169,8 @@ export const NewsPage = () => {
             {featuredNews.length > 0 && (
               <div className="mb-12">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {featuredNews.slice(0, 2).map(item => (
-                    <Card key={item.id} className="overflow-hidden group hover:shadow-xl transition-all border-none bg-muted/20">
+                  {featuredNews.slice(0, 2).map((item, index) => (
+                    <Card key={item.id || `featured-${index}`} className="overflow-hidden group hover:shadow-xl transition-all border-none bg-muted/20">
                       <div className="aspect-video bg-muted relative overflow-hidden">
                         {item.image_url ? (
                           <img
@@ -185,7 +191,7 @@ export const NewsPage = () => {
                         <div className="flex items-center gap-4 text-sm text-muted-foreground mb-2">
                           <span className="flex items-center gap-1">
                             <Calendar className="w-4 h-4" />
-                            {format(new Date(item.created_at), 'd MMMM yyyy', { locale: ru })}
+                            {formatDate(item.created_at, 'd MMMM yyyy')}
                           </span>
                         </div>
                         <CardTitle className="text-xl group-hover:text-primary transition-colors line-clamp-2">
@@ -213,8 +219,8 @@ export const NewsPage = () => {
 
             {/* Regular News Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {regularNews.map(item => (
-                <Card key={item.id} className="overflow-hidden group hover:shadow-lg transition-all border-none bg-muted/30">
+              {regularNews.map((item, index) => (
+                <Card key={item.id || `news-${index}`} className="overflow-hidden group hover:shadow-lg transition-all border-none bg-muted/30">
                   <div className="aspect-video bg-muted relative overflow-hidden">
                     {item.image_url ? (
                       <img
@@ -235,7 +241,7 @@ export const NewsPage = () => {
                       </Badge>
                       <span className="flex items-center gap-1">
                         <Calendar className="w-3 h-3" />
-                        {format(new Date(item.created_at), 'dd.MM.yy', { locale: ru })}
+                        {formatDate(item.created_at, 'dd.MM.yy')}
                       </span>
                     </div>
                     <CardTitle className="text-lg group-hover:text-primary transition-colors line-clamp-2">

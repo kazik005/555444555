@@ -20,10 +20,16 @@ export const AffiliatesPage = () => {
   useEffect(() => {
     const fetch = async () => {
       try {
-        const data = await (blink.db as any).affiliates.list();
-        setItems(data as Affiliate[]);
+        const db = blink.db as any;
+        if (db && db.affiliates) {
+          const data = await db.affiliates.list().catch(() => []);
+          setItems(data as Affiliate[]);
+        } else {
+          setItems([]);
+        }
       } catch (e) {
-        console.error(e);
+        console.error('Affiliates fetch error:', e);
+        setItems([]);
       } finally {
         setLoading(false);
       }
@@ -43,11 +49,11 @@ export const AffiliatesPage = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {loading ? (
           Array(6).fill(0).map((_, i) => (
-            <div key={i} className="h-64 rounded-2xl bg-muted animate-pulse" />
+            <div key={`affiliate-skeleton-${i}`} className="h-64 rounded-2xl bg-muted animate-pulse" />
           ))
         ) : items.length > 0 ? (
-          items.map(item => (
-            <Card key={item.id} className="group overflow-hidden border-none shadow-lg hover:shadow-xl transition-all rounded-2xl">
+          items.map((item, index) => (
+            <Card key={item.id || `affiliate-${index}`} className="group overflow-hidden border-none shadow-lg hover:shadow-xl transition-all rounded-2xl">
               <div className="h-40 overflow-hidden relative bg-muted">
                 {item.image_url ? (
                   <img src={item.image_url} alt={item.title} className="w-full h-full object-cover transition-transform group-hover:scale-105" />
@@ -72,8 +78,9 @@ export const AffiliatesPage = () => {
             </Card>
           ))
         ) : (
-          <div className="col-span-full text-center py-12 text-muted-foreground">
-            Программ пока нет.
+          <div className="col-span-full text-center py-20 bg-muted/10 rounded-2xl border-2 border-dashed">
+            <Wallet className="w-16 h-16 text-muted-foreground/30 mx-auto mb-4" />
+            <p className="text-muted-foreground">Программ пока нет.</p>
           </div>
         )}
       </div>

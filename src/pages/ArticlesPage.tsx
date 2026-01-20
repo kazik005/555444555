@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Badge } from '../components/ui/badge';
 import { FileText, Clock, User, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { format } from 'date-fns';
+import { format, isValid } from 'date-fns';
 import { ru } from 'date-fns/locale';
 
 interface Article {
@@ -31,9 +31,10 @@ export const ArticlesPage = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
+        const db = blink.db as any;
         const [articlesData, catsData] = await Promise.all([
-          blink.db.articles.list({ where: { status: 'published' }, orderBy: { created_at: 'desc' } }),
-          blink.db.categories.list({ where: { type: 'article' } })
+          db.articles.list({ where: { status: 'published' }, orderBy: { created_at: 'desc' } }).catch(() => []),
+          db.categories.list({ where: { type: 'article' } }).catch(() => [])
         ]);
         setArticles(articlesData as Article[]);
         setCategories(catsData as Category[]);
@@ -45,6 +46,11 @@ export const ArticlesPage = () => {
     };
     fetchData();
   }, []);
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return isValid(date) ? format(date, 'dd MMM yyyy', { locale: ru }) : 'Недавно';
+  };
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -59,11 +65,11 @@ export const ArticlesPage = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {loading ? (
             Array(6).fill(0).map((_, i) => (
-              <Card key={i} className="animate-pulse bg-muted/50 h-[400px] border-none" />
+              <Card key={`skeleton-${i}`} className="animate-pulse bg-muted/50 h-[400px] border-none" />
             ))
           ) : articles.length > 0 ? (
-            articles.map((article) => (
-              <Link key={article.id} to={`/articles/${article.slug}`}>
+            articles.map((article, index) => (
+              <Link key={article.id || `article-${index}`} to={`/articles/${article.slug}`}>
                 <Card className="group h-full flex flex-col hover:shadow-2xl transition-all duration-300 border-none bg-muted/20 overflow-hidden">
                   <div className="aspect-[16/10] overflow-hidden relative">
                     {article.image_url ? (
@@ -86,7 +92,7 @@ export const ArticlesPage = () => {
                     <div className="flex items-center gap-4 text-xs text-muted-foreground font-medium">
                       <div className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />
-                        {format(new Date(article.created_at), 'dd MMM yyyy', { locale: ru })}
+                        {formatDate(article.created_at)}
                       </div>
                       <div className="flex items-center gap-1">
                         <User className="w-3 h-3" />

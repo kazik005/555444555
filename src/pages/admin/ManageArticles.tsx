@@ -29,7 +29,7 @@ import {
 import { Plus, Pencil, Trash2, FileText, Eye } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
-import { format } from 'date-fns';
+import { format, isValid } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { integrateIndexNow } from '../../lib/seo';
 import { slugify } from '../../utils/slugify';
@@ -72,8 +72,8 @@ export const ManageArticles = () => {
     try {
       const db = blink.db as any;
       const [articlesData, catsData] = await Promise.all([
-        db.articles.list({ orderBy: { created_at: 'desc' } }),
-        db.categories.list({ where: { type: 'article' } })
+        db.articles.list({ orderBy: { created_at: 'desc' } }).catch(() => []),
+        db.categories.list({ where: { type: 'article' } }).catch(() => [])
       ]);
       setArticles(articlesData as Article[]);
       setCategories(catsData as Category[]);
@@ -87,6 +87,11 @@ export const ManageArticles = () => {
   useEffect(() => {
     fetchData();
   }, []);
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return isValid(date) ? format(date, 'dd.MM.yyyy', { locale: ru }) : 'N/A';
+  };
 
   const handleSubmit = async () => {
     if (!user) return;
@@ -112,7 +117,7 @@ export const ManageArticles = () => {
         await db.articles.update(editingId, dataToSave);
         toast.success('Статья обновлена');
       } else {
-        const newArt = await db.articles.create(dataToSave);
+        await db.articles.create(dataToSave);
         toast.success('Статья создана');
         // Notify IndexNow for SEO
         integrateIndexNow(`${window.location.origin}/articles/${dataToSave.slug}`);
@@ -235,8 +240,8 @@ export const ManageArticles = () => {
                     <SelectValue placeholder="Выберите категорию" />
                   </SelectTrigger>
                   <SelectContent>
-                    {categories.map(c => (
-                      <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                    {categories.map((c, index) => (
+                      <SelectItem key={c.id || `cat-manage-${index}`} value={c.id}>{c.name}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -313,8 +318,8 @@ export const ManageArticles = () => {
             {loading ? (
               <TableRow><TableCell colSpan={5} className="text-center py-8">Загрузка...</TableCell></TableRow>
             ) : articles.length > 0 ? (
-              articles.map((art) => (
-                <TableRow key={art.id}>
+              articles.map((art, index) => (
+                <TableRow key={art.id || `art-row-${index}`}>
                   <TableCell className="font-medium max-w-[300px] truncate">
                     {art.title}
                   </TableCell>
@@ -322,7 +327,7 @@ export const ManageArticles = () => {
                     {categories.find(c => c.id === art.category_id)?.name || 'N/A'}
                   </TableCell>
                   <TableCell className="text-xs">
-                    {art.created_at ? format(new Date(art.created_at), 'dd.MM.yyyy', { locale: ru }) : 'N/A'}
+                    {formatDate(art.created_at)}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1.5">
