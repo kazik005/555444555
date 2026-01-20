@@ -19,7 +19,8 @@ import {
   Sparkles,
   Ticket,
   ChevronRight,
-  Wallet
+  Wallet,
+  Link as LinkIcon
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -39,38 +40,62 @@ export const Navbar = () => {
     };
   }, [isMenuOpen]);
 
+  const [sections, setSections] = useState<any>({
+    offers: true,
+    articles: true,
+    news: true,
+    crypto: true,
+    forum: true,
+    affiliates: true,
+    rates: true
+  });
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const data = await (blink.db as any).settings.get('visibility');
+        if (data?.value) setSections(data.value);
+      } catch (e) {}
+    };
+    fetchSettings();
+  }, []);
+
   const navGroups = [
     {
       label: 'Финансовые услуги',
       items: [
-        { name: 'Все займы', href: '/offers?category=loans', icon: Wallet },
-        { name: 'Кредиты', href: '/offers?category=credits', icon: CreditCard },
-        { name: 'Кредитные карты', href: '/offers?category=cards', icon: CreditCard },
+        { name: 'Все займы', href: '/offers?category=loans', icon: Wallet, key: 'offers' },
+        { name: 'Кредиты', href: '/offers?category=credits', icon: CreditCard, key: 'offers' },
+        { name: 'Кредитные карты', href: '/offers?category=cards', icon: CreditCard, key: 'offers' },
+        { name: 'Партнерки', href: '/affiliates', icon: LinkIcon, key: 'affiliates' },
       ]
     },
     {
       label: 'Полезное',
       items: [
-        { name: 'Все статьи', href: '/articles', icon: FileText },
-        { name: 'Бизнес идеи', href: '/articles?category=business', icon: Sparkles },
-        { name: 'Промокоды', href: '/promos', icon: Ticket },
+        { name: 'Все статьи', href: '/articles', icon: FileText, key: 'articles' },
+        { name: 'Бизнес идеи', href: '/articles?category=business', icon: Sparkles, key: 'articles' },
+        { name: 'Промокоды', href: '/promos', icon: Ticket, key: 'articles' },
       ]
     },
     {
       label: 'Инструменты и Рынок',
       items: [
-        { name: 'Курсы валют', href: '/rates', icon: TrendingUp },
-        { name: 'Крипто', href: '/news', icon: Coins },
-        { name: 'Новости', href: '/news', icon: Newspaper },
+        { name: 'Курсы валют', href: '/rates', icon: TrendingUp, key: 'rates' },
+        { name: 'Крипто', href: '/news', icon: Coins, key: 'crypto' },
+        { name: 'Новости', href: '/news', icon: Newspaper, key: 'news' },
       ]
     },
     {
       label: 'Сообщество',
       items: [
-        { name: 'Форум', href: '/forum', icon: MessageSquare },
+        { name: 'Форум', href: '/forum', icon: MessageSquare, key: 'forum' },
       ]
     }
-  ];
+  ].map(group => ({
+    ...group,
+    items: group.items.filter(item => sections[item.key as keyof typeof sections] !== false)
+  })).filter(group => group.items.length > 0);
 
   const allItems = navGroups.flatMap(group => group.items);
 

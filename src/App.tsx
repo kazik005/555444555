@@ -36,6 +36,10 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean 
   return <>{children}</>;
 };
 
+import { ManageAffiliates } from './pages/admin/ManageAffiliates';
+import { ManageSettings } from './pages/admin/ManageSettings';
+import { AffiliatesPage } from './pages/AffiliatesPage';
+
 function AppRoutes() {
   return (
     <BrowserRouter>
@@ -43,6 +47,7 @@ function AppRoutes() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/offers" element={<OffersPage />} />
+          <Route path="/affiliates" element={<AffiliatesPage />} />
           <Route path="/articles" element={<ArticlesPage />} />
           <Route path="/articles/:slug" element={<ArticleDetailPage />} />
           <Route path="/forum/*" element={<ForumPage />} />
@@ -64,6 +69,8 @@ function AppRoutes() {
               </ProtectedRoute>
             } 
           />
+          <Route path="/admin/affiliates" element={<ProtectedRoute adminOnly><ManageAffiliates /></ProtectedRoute>} />
+          <Route path="/admin/settings" element={<ProtectedRoute adminOnly><ManageSettings /></ProtectedRoute>} />
           
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -25,6 +25,7 @@ import { ManagePromoCodes } from './admin/ManagePromoCodes';
 import { ManageForum } from './admin/ManageForum';
 import { ManageRates } from './admin/ManageRates';
 import { ManageCrypto } from './admin/ManageCrypto';
+import { ManageSettings } from './admin/ManageSettings';
 import { cn } from '../lib/utils';
 
 export const AdminPage = () => {
@@ -42,6 +43,7 @@ export const AdminPage = () => {
     { name: 'Крипто', href: '/admin/crypto', icon: Coins },
     { name: 'Партнерки', href: '/admin/affiliates', icon: Handshake },
     { name: 'Промокоды', href: '/admin/promos', icon: Ticket },
+    { name: 'Настройки', href: '/admin/settings', icon: Settings },
   ];
 
   return (
@@ -92,6 +94,7 @@ export const AdminPage = () => {
           <Route path="/affiliates" element={<ManageAffiliates />} />
           <Route path="/promos" element={<ManagePromoCodes />} />
           <Route path="/crypto" element={<ManageCrypto />} />
+          <Route path="/settings" element={<ManageSettings />} />
         </Routes>
       </main>
     </div>
