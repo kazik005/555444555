@@ -14,15 +14,5 @@ export default defineConfig({
     port: 5000,
     strictPort: true,
     host: '0.0.0.0',
-  },
-  preview: {
-    port: 5000,
-    strictPort: true,
-    host: '0.0.0.0',
-  },
-  build: {
-    outDir: 'dist',
-    emptyOutDir: true,
-    sourcemap: false
   }
 } as any);

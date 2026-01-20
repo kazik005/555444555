@@ -41,6 +41,7 @@ VITE_BLINK_PUBLISHABLE_KEY = "blnk_pk_YBYvM7bNi_9CJELLDOGcFHXWK5HIAvm_"
 VITE_BLINK_PROJECT_ID = "metod-finance-hub-vb5rh5y0"
 
 [deployment]
-deploymentTarget = "autoscale"
+deploymentTarget = "static"
 run = ["npm", "run", "preview"]
 build = ["npm", "run", "build"]
+publicDir = "dist"
