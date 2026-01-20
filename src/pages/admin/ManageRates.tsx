@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { blink } from '../../lib/blink';
+import { dbAdapter } from '../../db';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { 
@@ -47,8 +47,8 @@ export const ManageRates = () => {
 
   const fetchRates = async () => {
     try {
-      const data = await blink.db.currencyRates.list();
-      setRates(data as Rate[]);
+      const data = await dbAdapter.rates.list();
+      setRates(data as any as Rate[]);
     } catch (error) {
       console.error('Failed to fetch currency rates:', error);
     } finally {

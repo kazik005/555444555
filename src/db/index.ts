@@ -75,5 +75,57 @@ export const dbAdapter = {
     delete: async (id: number) => {
       return await db.delete(schema.offers).where(eq(schema.offers.id, id));
     }
+  affiliates: {
+    list: async (params?: any) => {
+      return await db.query.affiliates.findMany(params);
+    },
+    get: async (id: number) => {
+      return await db.query.affiliates.findFirst({ where: (a) => eq(a.id, id) });
+    },
+    create: async (data: any) => {
+      return await db.insert(schema.affiliates).values(data);
+    },
+    update: async (id: number, data: any) => {
+      return await db.update(schema.affiliates).set(data).where(eq(schema.affiliates.id, id));
+    },
+    delete: async (id: number) => {
+      return await db.delete(schema.affiliates).where(eq(schema.affiliates.id, id));
+    }
+  },
+  rates: {
+    list: async (params?: any) => {
+      return await db.query.rates.findMany(params);
+    },
+    update: async (id: number, data: any) => {
+      return await db.update(schema.rates).set(data).where(eq(schema.rates.id, id));
+    }
+  },
+  promoCodes: {
+    list: async (params?: any) => {
+      return await db.query.promoCodes.findMany(params);
+    },
+    create: async (data: any) => {
+      return await db.insert(schema.promoCodes).values(data);
+    },
+    update: async (id: number, data: any) => {
+      return await db.update(schema.promoCodes).set(data).where(eq(schema.promoCodes.id, id));
+    },
+    delete: async (id: number) => {
+      return await db.delete(schema.promoCodes).where(eq(schema.promoCodes.id, id));
+    }
+  },
+  forumTopics: {
+    list: async (params?: any) => {
+      return await db.query.forumTopics.findMany(params);
+    },
+    create: async (data: any) => {
+      return await db.insert(schema.forumTopics).values(data);
+    },
+    update: async (id: number, data: any) => {
+      return await db.update(schema.forumTopics).set(data).where(eq(schema.forumTopics.id, id));
+    },
+    delete: async (id: number) => {
+      return await db.delete(schema.forumTopics).where(eq(schema.forumTopics.id, id));
+    }
   }
 };

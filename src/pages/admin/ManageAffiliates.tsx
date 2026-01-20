@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { blink } from '../../lib/blink';
+import { dbAdapter } from '../../db';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
@@ -70,9 +70,8 @@ export const ManageAffiliates = () => {
 
   const fetchData = async () => {
     try {
-      const db = blink.db as any;
-      const data = await db.affiliates.list();
-      setItems(data as Affiliate[]);
+      const data = await dbAdapter.affiliates.list();
+      setItems(data as any as Affiliate[]);
     } catch (error) {
       console.error('Fetch error:', error);
     } finally {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { blink } from '../../lib/blink';
+import { dbAdapter } from '../../db';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Badge } from '../../components/ui/badge';
@@ -53,9 +53,8 @@ export const ManagePromoCodes = () => {
 
   const fetchData = async () => {
     try {
-      const db = blink.db as any;
-      const data = await db.promoCodes.list();
-      setPromos(data as PromoCode[]);
+      const data = await dbAdapter.promoCodes.list();
+      setPromos(data as any as PromoCode[]);
     } catch (error) {
       console.error('Failed to fetch:', error);
     } finally {
