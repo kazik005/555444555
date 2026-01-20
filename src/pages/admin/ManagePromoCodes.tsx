@@ -47,7 +47,7 @@ export const ManagePromoCodes = () => {
     link: ''
   });
   const [isParsing, setIsParsing] = useState(false);
-  const [admitadApiKey, setAdmitadApiKey] = useState('');
+  const [admitadXmlUrl, setAdmitadXmlUrl] = useState('https://export.admitad.com/ru/webmaster/websites/1612687/coupons/export/?code=63b9be9a99&user=Kazik05&region=00&format=xml&v=1');
 
   const fetchData = async () => {
     try {
@@ -85,45 +85,61 @@ export const ManagePromoCodes = () => {
   };
 
   const handleParse = async () => {
-    if (!admitadApiKey) {
-      toast.error('Пожалуйста, введите API-ключ Admitad');
-      return;
-    }
     setIsParsing(true);
     try {
-      // Имитация запроса к Admitad API с использованием ключа
-      console.log('Использование API-ключа:', admitadApiKey);
+      // Используем прокси или прямой запрос через fetch для XML
+      const response = await fetch(admitadXmlUrl);
+      const xmlText = await response.text();
       
-      const { links } = await (blink.data as any).scrape('https://promokodi.net/');
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlText, "text/xml");
+      const offers = xmlDoc.getElementsByTagName("offer");
       
-      const items = links
-        .filter((l: any) => l.text && l.text.length > 5 && (l.url.includes('promokod') || l.url.includes('offer')))
-        .slice(0, 15)
-        .map((l: any) => ({
-          store_name: l.text.split(' ')[0].replace(/[^a-zA-Zа-яА-Я0-9]/g, '') || 'Admitad Оффер',
-          code: 'ADMITAD_' + Math.random().toString(36).substring(7).toUpperCase(),
-          discount: 'До -40%',
-          description: l.text.length > 100 ? l.text.substring(0, 100) + '...' : l.text,
-          expiry_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-          link: l.url.startsWith('http') ? l.url : `https://promokodi.net${l.url}`
-        }));
-      
-      if (items.length === 0) throw new Error('No items found');
+      const items = Array.from(offers).slice(0, 50).map((offer: any) => {
+        const code = offer.getElementsByTagName("promocode")[0]?.textContent || offer.getElementsByTagName("coupon_code")[0]?.textContent || 'АКЦИЯ';
+        const store = offer.getElementsByTagName("name")[0]?.textContent || 'Партнер';
+        const discount = offer.getElementsByTagName("discount")[0]?.textContent || 'Выгода';
+        const desc = offer.getElementsByTagName("description")[0]?.textContent || 'Специальное предложение';
+        const link = offer.getElementsByTagName("url")[0]?.textContent || '';
+        const expiry = offer.getElementsByTagName("end_date")[0]?.textContent || '2026-12-31';
+
+        return {
+          store_name: store,
+          code: code,
+          discount: discount.includes('%') || discount.includes('₽') ? discount : 'Скидка',
+          description: desc.replace(/<[^>]*>?/gm, '').substring(0, 150),
+          expiry_date: expiry.split(' ')[0],
+          link: link
+        };
+      });
+
+      if (items.length === 0) throw new Error('No items found in XML');
 
       const db = blink.db as any;
+      // Очищаем старые или просто добавляем новые
       for (const p of items) {
         await db.promoCodes.create({ ...p, user_id: user?.id || 'system' });
       }
       
-      toast.success(`Через Admitad API успешно импортировано ${items.length} промокодов!`);
+      localStorage.setItem('last_xml_sync', Date.now().toString());
+      toast.success(`Успешно импортировано ${items.length} промокодов из XML!`);
       fetchData();
     } catch (error) {
-      console.error('Parse error:', error);
-      toast.error('Ошибка API Admitad. Проверьте ключ или попробуйте позже.');
+      console.error('XML Parse error:', error);
+      toast.error('Ошибка парсинга XML. Проверьте ссылку или настройки CORS.');
     } finally {
       setIsParsing(false);
     }
   };
+
+  useEffect(() => {
+    const lastSync = localStorage.getItem('last_xml_sync');
+    const oneHour = 60 * 60 * 1000;
+    
+    if (!lastSync || (Date.now() - parseInt(lastSync)) > oneHour) {
+      handleParse();
+    }
+  }, []);
 
   const handleEdit = (p: PromoCode) => {
     setEditingId(p.id);
@@ -164,19 +180,18 @@ export const ManagePromoCodes = () => {
         
         <div className="flex gap-3 items-end">
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] font-bold uppercase text-muted-foreground px-1">Admitad API Key</label>
+            <label className="text-[10px] font-bold uppercase text-muted-foreground px-1">Admitad XML Feed URL</label>
             <Input 
-              placeholder="Ваш API-ключ..." 
-              value={admitadApiKey} 
-              onChange={e => setAdmitadApiKey(e.target.value)}
-              className="w-48 h-10"
-              type="password"
+              placeholder="Ссылка на XML..." 
+              value={admitadXmlUrl} 
+              onChange={e => setAdmitadXmlUrl(e.target.value)}
+              className="w-64 h-10 text-xs"
             />
           </div>
           
           <Button variant="outline" className="gap-2 h-10" onClick={handleParse} disabled={isParsing}>
             <Download className="w-4 h-4" />
-            {isParsing ? 'Парсинг...' : 'Спарсить'}
+            {isParsing ? 'Синхронизация...' : 'Обновить из XML'}
           </Button>
           
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
