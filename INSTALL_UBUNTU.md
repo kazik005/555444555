@@ -62,15 +62,19 @@ nano .env
 
 ```env
 PORT=5001
-# Пример строки подключения для MySQL
-DATABASE_URL=mysql://metoduser:ваш_пароль@localhost:3306/metodb
-# Ваш ключ OpenAI для генерации новостей
-OPENAI_API_KEY=sk-your-openai-key-here
-# Любая секретная строка для сессий
-SESSION_SECRET=a_very_secret_random_string
-# Данные Blink SDK (из настроек проекта)
-VITE_BLINK_PROJECT_ID=metod-finance-hub-vb5rh5y0
-VITE_BLINK_PUBLISHABLE_KEY=blnk_pk_...
+# Пример строки подключения для MySQL:
+# mysql://ЛОГИН:ПАРОЛЬ@ХОСТ:ПОРТ/ИМЯ_БАЗЫ_ДАННЫХ
+DATABASE_URL=mysql://metoduser:vash_parol@localhost:3306/metodb
+
+# Примеры для разных ситуаций:
+# 1. Если база на том же сервере (Ubuntu):
+# DATABASE_URL=mysql://metoduser:05KaziK05)@localhost:3306/metodb
+
+# 2. Если база внешняя (например, на Beget или удаленном сервере):
+# DATABASE_URL=mysql://логин_бд:пароль_бд@ip_сервера:3306/имя_бд
+
+# 3. Если используется PostgreSQL (например, Neon в Replit):
+# DATABASE_URL=postgresql://user:password@host:5432/dbname?sslmode=require
 ```
 
 ## 4. Сборка фронтенда
