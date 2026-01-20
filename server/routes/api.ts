@@ -1,5 +1,5 @@
 import express from 'express';
-import { dbAdapter } from '../src/db/index.js';
+import { dbAdapter } from '../db/server.js';
 
 const router = express.Router();
 

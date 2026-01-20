@@ -1,181 +1,71 @@
-import { drizzle } from "drizzle-orm/mysql2";
-import mysql from "mysql2/promise";
-import * as schema from "./schema.js";
-import { eq } from "drizzle-orm";
+const API_BASE = '/api';
 
-const dbConfig = {
-  uri: process.env.DATABASE_URL
-};
-
-let dbInstance = null;
-
-export const getDb = async () => {
-  if (dbInstance) return dbInstance;
-  if (!dbConfig.uri) throw new Error("DATABASE_URL is not defined");
-  const connection = await mysql.createConnection(dbConfig.uri);
-  dbInstance = drizzle(connection, { schema, mode: "default" });
-  return dbInstance;
+const fetchApi = async (path: string, options?: RequestInit) => {
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options?.headers,
+    },
+  });
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error || 'API Request failed');
+  }
+  return response.json();
 };
 
 export const dbAdapter = {
   categories: {
-    list: async (params) => {
-      const db = await getDb();
-      return await db.query.categories.findMany(params);
-    },
-    get: async (id) => {
-      const db = await getDb();
-      return await db.query.categories.findFirst({ where: (c) => eq(c.id, id) });
-    },
-    create: async (data) => {
-      const db = await getDb();
-      return await db.insert(schema.categories).values(data);
-    },
-    update: async (id, data) => {
-      const db = await getDb();
-      return await db.update(schema.categories).set(data).where(eq(schema.categories.id, id));
-    },
-    delete: async (id) => {
-      const db = await getDb();
-      return await db.delete(schema.categories).where(eq(schema.categories.id, id));
-    }
+    list: (params?: any) => fetchApi('/categories'),
+    get: (id: number) => fetchApi(`/categories/${id}`),
+    create: (data: any) => fetchApi('/categories', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: number, data: any) => fetchApi(`/categories/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: number) => fetchApi(`/categories/${id}`, { method: 'DELETE' }),
   },
   articles: {
-    list: async (params) => {
-      const db = await getDb();
-      return await db.query.articles.findMany(params);
-    },
-    get: async (id) => {
-      const db = await getDb();
-      return await db.query.articles.findFirst({ where: (a) => eq(a.id, id) });
-    },
-    create: async (data) => {
-      const db = await getDb();
-      return await db.insert(schema.articles).values(data);
-    },
-    update: async (id, data) => {
-      const db = await getDb();
-      return await db.update(schema.articles).set(data).where(eq(schema.articles.id, id));
-    },
-    delete: async (id) => {
-      const db = await getDb();
-      return await db.delete(schema.articles).where(eq(schema.articles.id, id));
-    }
+    list: (params?: any) => fetchApi('/articles'),
+    get: (id: number) => fetchApi(`/articles/${id}`),
+    create: (data: any) => fetchApi('/articles', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: number, data: any) => fetchApi(`/articles/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: number) => fetchApi(`/articles/${id}`, { method: 'DELETE' }),
   },
   news: {
-    list: async (params) => {
-      const db = await getDb();
-      return await db.query.news.findMany(params);
-    },
-    get: async (id) => {
-      const db = await getDb();
-      return await db.query.news.findFirst({ where: (n) => eq(n.id, id) });
-    },
-    create: async (data) => {
-      const db = await getDb();
-      return await db.insert(schema.news).values(data);
-    },
-    update: async (id, data) => {
-      const db = await getDb();
-      return await db.update(schema.news).set(data).where(eq(schema.news.id, id));
-    },
-    delete: async (id) => {
-      const db = await getDb();
-      return await db.delete(schema.news).where(eq(schema.news.id, id));
-    }
+    list: (params?: any) => fetchApi('/news'),
+    get: (id: number) => fetchApi(`/news/${id}`),
+    create: (data: any) => fetchApi('/news', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: number, data: any) => fetchApi(`/news/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: number) => fetchApi(`/news/${id}`, { method: 'DELETE' }),
   },
   offers: {
-    list: async (params) => {
-      const db = await getDb();
-      return await db.query.offers.findMany(params);
-    },
-    get: async (id) => {
-      const db = await getDb();
-      return await db.query.offers.findFirst({ where: (o) => eq(o.id, id) });
-    },
-    create: async (data) => {
-      const db = await getDb();
-      return await db.insert(schema.offers).values(data);
-    },
-    update: async (id, data) => {
-      const db = await getDb();
-      return await db.update(schema.offers).set(data).where(eq(schema.offers.id, id));
-    },
-    delete: async (id) => {
-      const db = await getDb();
-      return await db.delete(schema.offers).where(eq(schema.offers.id, id));
-    }
+    list: (params?: any) => fetchApi('/offers'),
+    get: (id: number) => fetchApi(`/offers/${id}`),
+    create: (data: any) => fetchApi('/offers', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: number, data: any) => fetchApi(`/offers/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: number) => fetchApi(`/offers/${id}`, { method: 'DELETE' }),
   },
   affiliates: {
-    list: async (params) => {
-      const db = await getDb();
-      return await db.query.affiliates.findMany(params);
-    },
-    get: async (id) => {
-      const db = await getDb();
-      return await db.query.affiliates.findFirst({ where: (a) => eq(a.id, id) });
-    },
-    create: async (data) => {
-      const db = await getDb();
-      return await db.insert(schema.affiliates).values(data);
-    },
-    update: async (id, data) => {
-      const db = await getDb();
-      return await db.update(schema.affiliates).set(data).where(eq(schema.affiliates.id, id));
-    },
-    delete: async (id) => {
-      const db = await getDb();
-      return await db.delete(schema.affiliates).where(eq(schema.affiliates.id, id));
-    }
+    list: (params?: any) => fetchApi('/affiliates'),
+    get: (id: number) => fetchApi(`/affiliates/${id}`),
+    create: (data: any) => fetchApi('/affiliates', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: number, data: any) => fetchApi(`/affiliates/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: number) => fetchApi(`/affiliates/${id}`, { method: 'DELETE' }),
   },
   rates: {
-    list: async (params) => {
-      const db = await getDb();
-      return await db.query.rates.findMany(params);
-    },
-    update: async (id, data) => {
-      const db = await getDb();
-      return await db.update(schema.rates).set(data).where(eq(schema.rates.id, id));
-    },
-    delete: async (id) => {
-      const db = await getDb();
-      return await db.delete(schema.rates).where(eq(schema.rates.id, id));
-    }
+    list: (params?: any) => fetchApi('/rates'),
+    update: (id: number, data: any) => fetchApi(`/rates/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: number) => fetchApi(`/rates/${id}`, { method: 'DELETE' }),
   },
   promoCodes: {
-    list: async (params) => {
-      const db = await getDb();
-      return await db.query.promoCodes.findMany(params);
-    },
-    create: async (data) => {
-      const db = await getDb();
-      return await db.insert(schema.promoCodes).values(data);
-    },
-    update: async (id, data) => {
-      const db = await getDb();
-      return await db.update(schema.promoCodes).set(data).where(eq(schema.promoCodes.id, id));
-    },
-    delete: async (id) => {
-      const db = await getDb();
-      return await db.delete(schema.promoCodes).where(eq(schema.promoCodes.id, id));
-    }
+    list: (params?: any) => fetchApi('/promo-codes'),
+    create: (data: any) => fetchApi('/promo-codes', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: number, data: any) => fetchApi(`/promo-codes/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: number) => fetchApi(`/promo-codes/${id}`, { method: 'DELETE' }),
   },
   forumTopics: {
-    list: async (params) => {
-      const db = await getDb();
-      return await db.query.forumTopics.findMany(params);
-    },
-    create: async (data) => {
-      const db = await getDb();
-      return await db.insert(schema.forumTopics).values(data);
-    },
-    update: async (id, data) => {
-      const db = await getDb();
-      return await db.update(schema.forumTopics).set(data).where(eq(schema.forumTopics.id, id));
-    },
-    delete: async (id) => {
-      const db = await getDb();
-      return await db.delete(schema.forumTopics).where(eq(schema.forumTopics.id, id));
-    }
+    list: (params?: any) => fetchApi('/forum-topics'),
+    create: (data: any) => fetchApi('/forum-topics', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: number, data: any) => fetchApi(`/forum-topics/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: number) => fetchApi(`/forum-topics/${id}`, { method: 'DELETE' }),
   }
 };
