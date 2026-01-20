@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { dbAdapter } from '../../db';
+import { blink } from '../../lib/blink';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
@@ -358,16 +359,14 @@ export const ManageNews = () => {
 
     try {
       const slug = slugify(item.title) + '-' + Date.now().toString().slice(-4);
-      const db = blink.db as any;
-      await db.news.create({
+      await dbAdapter.news.create({
         title: item.title,
         slug,
         content: item.rewrittenContent,
         excerpt: item.rewrittenContent.slice(0, 200),
-        source_url: item.url,
-        category_id: selectedParserCategory,
+        sourceUrl: item.url,
+        categoryId: Number(selectedParserCategory),
         status: 'published',
-        user_id: user.id
       });
 
       toast.success('Новость опубликована');
