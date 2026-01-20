@@ -340,6 +340,7 @@ export const ManageNews = () => {
       setParsedItems(parsedItems.filter((_, i) => i !== index));
       fetchData();
     } catch (error) {
+      console.error('Save error:', error);
       toast.error('Ошибка сохранения');
     }
   };
