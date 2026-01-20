@@ -24,10 +24,14 @@ export const LoginPage = () => {
     
     setLoading(true);
     try {
+      console.log('Attempting login for:', email);
       await login(email, password);
+      console.log('Login successful');
       toast.success('Вход выполнен успешно!');
-      navigate('/');
+      // Explicitly redirect to home or admin
+      window.location.href = '/';
     } catch (error: any) {
+      console.error('Login error:', error);
       toast.error(error.message || 'Ошибка входа');
     } finally {
       setLoading(false);
