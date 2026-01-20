@@ -2,6 +2,8 @@ import apiRouter from './routes/api.js';
 import authRouter from './routes/auth.js';
 import newsParserRouter from './routes/news_parser.js';
 import dotenv from 'dotenv';
+import cron from 'node-cron';
+import axios from 'axios';
 dotenv.config();
 
 import express from 'express';
@@ -18,6 +20,20 @@ app.use(express.json());
 app.use('/api', apiRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/news-parse', newsParserRouter);
+
+// Cron Job for AI News Sync every 2 hours
+cron.schedule('0 */2 * * *', async () => {
+  console.log('Running AI News Sync cron job...');
+  try {
+    const baseUrl = `http://localhost:${PORT}`;
+    await axios.post(`${baseUrl}/api/news-parse/sync`, { type: 'finance' });
+    console.log('Finance AI news synced via cron');
+    await axios.post(`${baseUrl}/api/news-parse/sync`, { type: 'crypto' });
+    console.log('Crypto AI news synced via cron');
+  } catch (error) {
+    console.error('Cron AI News Sync Error:', error);
+  }
+});
 
 const distPath = path.join(__dirname, '../dist');
 app.use(express.static(distPath));
