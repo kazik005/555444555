@@ -29,6 +29,7 @@ import {
 import { Plus, Pencil, Trash2, FolderTree } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
+import { slugify } from '../../utils/slugify';
 
 interface Category {
   id: string;
@@ -162,7 +163,14 @@ export const ManageCategories = () => {
                   <Input 
                     placeholder="Кредитные карты" 
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    onChange={(e) => {
+                      const name = e.target.value;
+                      setFormData({ 
+                        ...formData, 
+                        name, 
+                        slug: editingId ? formData.slug : slugify(name) 
+                      });
+                    }}
                   />
                 </div>
                 <div className="space-y-2">

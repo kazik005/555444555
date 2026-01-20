@@ -32,6 +32,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { integrateIndexNow } from '../../lib/seo';
+import { slugify } from '../../utils/slugify';
 
 interface Article {
   id: string;
@@ -192,7 +193,14 @@ export const ManageArticles = () => {
                 <Input 
                   placeholder="Как выбрать кредитную карту" 
                   value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  onChange={(e) => {
+                    const title = e.target.value;
+                    setFormData({ 
+                      ...formData, 
+                      title, 
+                      slug: editingId ? formData.slug : slugify(title) 
+                    });
+                  }}
                 />
               </div>
               <div className="space-y-2">

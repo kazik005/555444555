@@ -33,6 +33,7 @@ import { toast } from 'react-hot-toast';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { useAuth } from '../../contexts/AuthContext';
+import { slugify } from '../../utils/slugify';
 
 interface Topic {
   id: string;
@@ -275,7 +276,14 @@ export const ManageForum = () => {
                     <Input 
                       placeholder="Кредиты" 
                       value={categoryForm.name}
-                      onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
+                      onChange={(e) => {
+                        const name = e.target.value;
+                        setCategoryForm({ 
+                          ...categoryForm, 
+                          name, 
+                          slug: editingCategoryId ? categoryForm.slug : slugify(name) 
+                        });
+                      }}
                     />
                   </div>
                   <div className="space-y-2">
