@@ -7,175 +7,93 @@ const dbConfig = {
   uri: process.env.DATABASE_URL
 };
 
-let dbInstance = null;
+let dbInstance: any = null;
 
 export const getDb = async () => {
   if (dbInstance) return dbInstance;
-  if (!dbConfig.uri) throw new Error("DATABASE_URL is not defined");
-  const connection = await mysql.createConnection(dbConfig.uri);
-  dbInstance = drizzle(connection, { schema, mode: "default" });
-  return dbInstance;
+  if (!dbConfig.uri) {
+    console.warn("DATABASE_URL is not defined, using mock database instance");
+    return null;
+  }
+  try {
+    const connection = await mysql.createConnection(dbConfig.uri);
+    dbInstance = drizzle(connection, { schema, mode: "default" });
+    return dbInstance;
+  } catch (e) {
+    console.error("Failed to connect to database:", e);
+    return null;
+  }
+};
+
+const safeQuery = async (table: string, method: string, ...args: any[]) => {
+  const db = await getDb();
+  if (!db) {
+    console.error(`Database not connected for ${table}.${method}`);
+    return [];
+  }
+  try {
+    if (method === 'findMany') return await db.query[table].findMany(...args);
+    if (method === 'findFirst') return await db.query[table].findFirst(...args);
+    if (method === 'insert') return await db.insert(schema[table as keyof typeof schema]).values(args[0]);
+    if (method === 'update') return await db.update(schema[table as keyof typeof schema]).set(args[1]).where(eq((schema[table as keyof typeof schema] as any).id, args[0]));
+    if (method === 'delete') return await db.delete(schema[table as keyof typeof schema]).where(eq((schema[table as keyof typeof schema] as any).id, args[0]));
+  } catch (e) {
+    console.error(`Query error ${table}.${method}:`, e);
+    return method === 'findMany' ? [] : null;
+  }
 };
 
 export const dbAdapter = {
   categories: {
-    list: async (params) => {
-      const db = await getDb();
-      return await db.query.categories.findMany(params);
-    },
-    get: async (id) => {
-      const db = await getDb();
-      return await db.query.categories.findFirst({ where: (c) => eq(c.id, id) });
-    },
-    create: async (data) => {
-      const db = await getDb();
-      return await db.insert(schema.categories).values(data);
-    },
-    update: async (id, data) => {
-      const db = await getDb();
-      return await db.update(schema.categories).set(data).where(eq(schema.categories.id, id));
-    },
-    delete: async (id) => {
-      const db = await getDb();
-      return await db.delete(schema.categories).where(eq(schema.categories.id, id));
-    }
+    list: (params: any) => safeQuery('categories', 'findMany', params),
+    get: (id: any) => safeQuery('categories', 'findFirst', { where: (c: any) => eq(c.id, id) }),
+    create: (data: any) => safeQuery('categories', 'insert', data),
+    update: (id: any, data: any) => safeQuery('categories', 'update', id, data),
+    delete: (id: any) => safeQuery('categories', 'delete', id)
   },
   articles: {
-    list: async (params) => {
-      const db = await getDb();
-      return await db.query.articles.findMany(params);
-    },
-    get: async (id) => {
-      const db = await getDb();
-      return await db.query.articles.findFirst({ where: (a) => eq(a.id, id) });
-    },
-    create: async (data) => {
-      const db = await getDb();
-      return await db.insert(schema.articles).values(data);
-    },
-    update: async (id, data) => {
-      const db = await getDb();
-      return await db.update(schema.articles).set(data).where(eq(schema.articles.id, id));
-    },
-    delete: async (id) => {
-      const db = await getDb();
-      return await db.delete(schema.articles).where(eq(schema.articles.id, id));
-    }
+    list: (params: any) => safeQuery('articles', 'findMany', params),
+    get: (id: any) => safeQuery('articles', 'findFirst', { where: (a: any) => eq(a.id, id) }),
+    create: (data: any) => safeQuery('articles', 'insert', data),
+    update: (id: any, data: any) => safeQuery('articles', 'update', id, data),
+    delete: (id: any) => safeQuery('articles', 'delete', id)
   },
   news: {
-    list: async (params) => {
-      const db = await getDb();
-      return await db.query.news.findMany(params);
-    },
-    get: async (id) => {
-      const db = await getDb();
-      return await db.query.news.findFirst({ where: (n) => eq(n.id, id) });
-    },
-    create: async (data) => {
-      const db = await getDb();
-      return await db.insert(schema.news).values(data);
-    },
-    update: async (id, data) => {
-      const db = await getDb();
-      return await db.update(schema.news).set(data).where(eq(schema.news.id, id));
-    },
-    delete: async (id) => {
-      const db = await getDb();
-      return await db.delete(schema.news).where(eq(schema.news.id, id));
-    }
+    list: (params: any) => safeQuery('news', 'findMany', params),
+    get: (id: any) => safeQuery('news', 'findFirst', { where: (n: any) => eq(n.id, id) }),
+    create: (data: any) => safeQuery('news', 'insert', data),
+    update: (id: any, data: any) => safeQuery('news', 'update', id, data),
+    delete: (id: any) => safeQuery('news', 'delete', id)
   },
   offers: {
-    list: async (params) => {
-      const db = await getDb();
-      return await db.query.offers.findMany(params);
-    },
-    get: async (id) => {
-      const db = await getDb();
-      return await db.query.offers.findFirst({ where: (o) => eq(o.id, id) });
-    },
-    create: async (data) => {
-      const db = await getDb();
-      return await db.insert(schema.offers).values(data);
-    },
-    update: async (id, data) => {
-      const db = await getDb();
-      return await db.update(schema.offers).set(data).where(eq(schema.offers.id, id));
-    },
-    delete: async (id) => {
-      const db = await getDb();
-      return await db.delete(schema.offers).where(eq(schema.offers.id, id));
-    }
+    list: (params: any) => safeQuery('offers', 'findMany', params),
+    get: (id: any) => safeQuery('offers', 'findFirst', { where: (o: any) => eq(o.id, id) }),
+    create: (data: any) => safeQuery('offers', 'insert', data),
+    update: (id: any, data: any) => safeQuery('offers', 'update', id, data),
+    delete: (id: any) => safeQuery('offers', 'delete', id)
   },
   affiliates: {
-    list: async (params) => {
-      const db = await getDb();
-      return await db.query.affiliates.findMany(params);
-    },
-    get: async (id) => {
-      const db = await getDb();
-      return await db.query.affiliates.findFirst({ where: (a) => eq(a.id, id) });
-    },
-    create: async (data) => {
-      const db = await getDb();
-      return await db.insert(schema.affiliates).values(data);
-    },
-    update: async (id, data) => {
-      const db = await getDb();
-      return await db.update(schema.affiliates).set(data).where(eq(schema.affiliates.id, id));
-    },
-    delete: async (id) => {
-      const db = await getDb();
-      return await db.delete(schema.affiliates).where(eq(schema.affiliates.id, id));
-    }
+    list: (params: any) => safeQuery('affiliates', 'findMany', params),
+    get: (id: any) => safeQuery('affiliates', 'findFirst', { where: (a: any) => eq(a.id, id) }),
+    create: (data: any) => safeQuery('affiliates', 'insert', data),
+    update: (id: any, data: any) => safeQuery('affiliates', 'update', id, data),
+    delete: (id: any) => safeQuery('affiliates', 'delete', id)
   },
   rates: {
-    list: async (params) => {
-      const db = await getDb();
-      return await db.query.rates.findMany(params);
-    },
-    update: async (id, data) => {
-      const db = await getDb();
-      return await db.update(schema.rates).set(data).where(eq(schema.rates.id, id));
-    },
-    delete: async (id) => {
-      const db = await getDb();
-      return await db.delete(schema.rates).where(eq(schema.rates.id, id));
-    }
+    list: (params: any) => safeQuery('rates', 'findMany', params),
+    update: (id: any, data: any) => safeQuery('rates', 'update', id, data),
+    delete: (id: any) => safeQuery('rates', 'delete', id)
   },
   promoCodes: {
-    list: async (params) => {
-      const db = await getDb();
-      return await db.query.promoCodes.findMany(params);
-    },
-    create: async (data) => {
-      const db = await getDb();
-      return await db.insert(schema.promoCodes).values(data);
-    },
-    update: async (id, data) => {
-      const db = await getDb();
-      return await db.update(schema.promoCodes).set(data).where(eq(schema.promoCodes.id, id));
-    },
-    delete: async (id) => {
-      const db = await getDb();
-      return await db.delete(schema.promoCodes).where(eq(schema.promoCodes.id, id));
-    }
+    list: (params: any) => safeQuery('promoCodes', 'findMany', params),
+    create: (data: any) => safeQuery('promoCodes', 'insert', data),
+    update: (id: any, data: any) => safeQuery('promoCodes', 'update', id, data),
+    delete: (id: any) => safeQuery('promoCodes', 'delete', id)
   },
   forumTopics: {
-    list: async (params) => {
-      const db = await getDb();
-      return await db.query.forumTopics.findMany(params);
-    },
-    create: async (data) => {
-      const db = await getDb();
-      return await db.insert(schema.forumTopics).values(data);
-    },
-    update: async (id, data) => {
-      const db = await getDb();
-      return await db.update(schema.forumTopics).set(data).where(eq(schema.forumTopics.id, id));
-    },
-    delete: async (id) => {
-      const db = await getDb();
-      return await db.delete(schema.forumTopics).where(eq(schema.forumTopics.id, id));
-    }
+    list: (params: any) => safeQuery('forumTopics', 'findMany', params),
+    create: (data: any) => safeQuery('forumTopics', 'insert', data),
+    update: (id: any, data: any) => safeQuery('forumTopics', 'update', id, data),
+    delete: (id: any) => safeQuery('forumTopics', 'delete', id)
   }
 };

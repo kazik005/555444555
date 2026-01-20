@@ -1,13 +1,13 @@
-import express from 'express';
+import express, { Request, Response } from 'express';
 import { dbAdapter } from '../db/server.js';
 
 const router = express.Router();
 
-const handleRequest = (fn) => async (req, res) => {
+const handleRequest = (fn: (req: Request) => Promise<any>) => async (req: Request, res: Response) => {
   try {
     const result = await fn(req);
     res.json(result);
-  } catch (error) {
+  } catch (error: any) {
     console.error('API Error:', error);
     res.status(500).json({ error: error.message || 'Internal Server Error' });
   }
