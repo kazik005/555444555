@@ -9,14 +9,16 @@ import {
   TrendingUp, 
   ChevronRight,
   Newspaper,
-  Sparkles
+  Sparkles,
+  Handshake
 } from 'lucide-react';
 import { AdminDashboard } from './admin/AdminDashboard';
 import { ManageCategories } from './admin/ManageCategories';
 import { ManageOffers } from './admin/ManageOffers';
 import { ManageArticles } from './admin/ManageArticles';
-import { ManageNewsParser } from './admin/ManageNewsParser';
+import { ManageNews } from './admin/ManageNews';
 import { ManageAIContent } from './admin/ManageAIContent';
+import { ManageAffiliates } from './admin/ManageAffiliates';
 import { ManageForum } from './admin/ManageForum';
 import { ManageRates } from './admin/ManageRates';
 import { cn } from '../lib/utils';
@@ -29,10 +31,11 @@ export const AdminPage = () => {
     { name: 'Категории', href: '/admin/categories', icon: FolderTree },
     { name: 'Офферы', href: '/admin/offers', icon: CreditCard },
     { name: 'Статьи', href: '/admin/articles', icon: FileText },
+    { name: 'Новости', href: '/admin/news', icon: Newspaper },
     { name: 'AI Генерация', href: '/admin/ai', icon: Sparkles },
-    { name: 'Парсер статей', href: '/admin/news', icon: Newspaper },
     { name: 'Форум', href: '/admin/forum', icon: MessageSquare },
     { name: 'Курсы валют', href: '/admin/rates', icon: TrendingUp },
+    { name: 'Партнерки', href: '/admin/affiliates', icon: Handshake },
   ];
 
   return (
@@ -76,10 +79,11 @@ export const AdminPage = () => {
           <Route path="/categories" element={<ManageCategories />} />
           <Route path="/offers" element={<ManageOffers />} />
           <Route path="/articles" element={<ManageArticles />} />
-          <Route path="/news" element={<ManageNewsParser />} />
+          <Route path="/news" element={<ManageNews />} />
           <Route path="/forum" element={<ManageForum />} />
           <Route path="/rates" element={<ManageRates />} />
           <Route path="/ai" element={<ManageAIContent />} />
+          <Route path="/affiliates" element={<ManageAffiliates />} />
         </Routes>
       </main>
     </div>

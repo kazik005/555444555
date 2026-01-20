@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { CurrencyWidget } from '../components/widgets/CurrencyWidget';
+import { CryptoRates } from '../components/finance/CryptoRates';
 import { ForumFeedWidget } from '../components/widgets/ForumFeedWidget';
 import { CreditRating } from '../components/widgets/CreditRating';
 import { CreditCalculator } from '../components/widgets/CreditCalculator';
@@ -88,6 +89,7 @@ export const HomePage = () => {
         {/* Left Column: Widgets */}
         <aside className="lg:col-span-4 space-y-8">
           <CurrencyWidget />
+          <CryptoRates />
           <CreditRating />
           <CreditCalculator />
           <ForumFeedWidget />

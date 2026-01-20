@@ -14,7 +14,8 @@ import {
   CreditCard,
   LogIn,
   UserCircle,
-  Newspaper
+  Newspaper,
+  Coins
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -27,6 +28,8 @@ export const Navbar = () => {
     { name: 'Главная', href: '/', icon: LayoutDashboard },
     { name: 'Офферы', href: '/offers', icon: CreditCard },
     { name: 'Статьи', href: '/articles', icon: FileText },
+    { name: 'Бизнес идеи', href: '/articles?category=business', icon: Sparkles },
+    { name: 'Крипто', href: '/crypto', icon: Coins },
     { name: 'Новости', href: '/news', icon: Newspaper },
     { name: 'Форум', href: '/forum', icon: MessageSquare },
     { name: 'Курсы валют', href: '/rates', icon: TrendingUp },

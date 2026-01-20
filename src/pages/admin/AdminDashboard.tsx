@@ -9,7 +9,9 @@ import {
   TrendingUp,
   BarChart3,
   Database,
-  Newspaper
+  Newspaper,
+  Coins,
+  Handshake
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { toast } from 'react-hot-toast';
@@ -20,7 +22,8 @@ export const AdminDashboard = () => {
     articles: 0,
     topics: 0,
     categories: 0,
-    news: 0
+    news: 0,
+    crypto: 0
   });
   const [loading, setLoading] = useState(true);
   const [isSeeding, setIsSeeding] = useState(false);
@@ -28,14 +31,15 @@ export const AdminDashboard = () => {
   const fetchStats = async () => {
     try {
       const db = blink.db as any;
-      const [offers, arts, topics, cats, newsCount] = await Promise.all([
+      const [offers, arts, topics, cats, newsCount, cryptoCount] = await Promise.all([
         db.offers.count(),
         db.articles.count(),
         db.forumTopics.count(),
         db.categories.count(),
-        db.news.count()
+        db.news.count(),
+        db.cryptoRates.count()
       ]);
-      setStats({ offers, articles: arts, topics, categories: cats, news: newsCount });
+      setStats({ offers, articles: arts, topics, categories: cats, news: newsCount, crypto: cryptoCount });
     } catch (error) {
       console.error('Failed to fetch stats:', error);
     } finally {
@@ -152,6 +156,17 @@ export const AdminDashboard = () => {
         await db.currencyRates.upsert(rate);
       }
 
+      // 6. Create Crypto
+      const crypto = [
+        { id: 'c_1', name: 'Bitcoin', symbol: 'BTC', price: 68500.42, change_24h: 2.45 },
+        { id: 'c_2', name: 'Ethereum', symbol: 'ETH', price: 3450.12, change_24h: -1.2 },
+        { id: 'c_3', name: 'Solana', symbol: 'SOL', price: 145.85, change_24h: 5.67 },
+      ];
+
+      for (const c of crypto) {
+        await db.cryptoRates.upsert(c);
+      }
+
       toast.success('Демо-данные успешно добавлены!');
       fetchStats();
     } catch (error) {
@@ -168,6 +183,8 @@ export const AdminDashboard = () => {
     { title: 'Темы на форуме', value: stats.topics, icon: MessageSquare, color: 'text-purple-500' },
     { title: 'Новости', value: stats.news || 0, icon: Newspaper, color: 'text-red-500' },
     { title: 'Категории', value: stats.categories, icon: BarChart3, color: 'text-orange-500' },
+    { title: 'Криптовалюты', value: stats.crypto || 0, icon: Coins, color: 'text-yellow-500' },
+    { title: 'Партнерки', value: 0, icon: Handshake, color: 'text-indigo-500' },
   ];
 
   return (

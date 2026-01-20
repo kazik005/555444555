@@ -11,6 +11,7 @@ import { AdminPage } from './pages/AdminPage';
 import { RatesPage } from './pages/RatesPage';
 import { NewsPage } from './pages/NewsPage';
 import { NewsDetailPage } from './pages/NewsDetailPage';
+import { CryptoPage } from './pages/CryptoPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
@@ -47,6 +48,7 @@ function AppRoutes() {
           <Route path="/rates" element={<RatesPage />} />
           <Route path="/news" element={<NewsPage />} />
           <Route path="/news/:slug" element={<NewsDetailPage />} />
+          <Route path="/crypto" element={<CryptoPage />} />
           
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
