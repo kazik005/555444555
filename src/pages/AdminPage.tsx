@@ -10,7 +10,8 @@ import {
   ChevronRight,
   Newspaper,
   Sparkles,
-  Handshake
+  Handshake,
+  Ticket
 } from 'lucide-react';
 import { AdminDashboard } from './admin/AdminDashboard';
 import { ManageCategories } from './admin/ManageCategories';
@@ -19,6 +20,7 @@ import { ManageArticles } from './admin/ManageArticles';
 import { ManageNews } from './admin/ManageNews';
 import { ManageAIContent } from './admin/ManageAIContent';
 import { ManageAffiliates } from './admin/ManageAffiliates';
+import { ManagePromoCodes } from './admin/ManagePromoCodes';
 import { ManageForum } from './admin/ManageForum';
 import { ManageRates } from './admin/ManageRates';
 import { cn } from '../lib/utils';
@@ -36,6 +38,7 @@ export const AdminPage = () => {
     { name: 'Форум', href: '/admin/forum', icon: MessageSquare },
     { name: 'Курсы валют', href: '/admin/rates', icon: TrendingUp },
     { name: 'Партнерки', href: '/admin/affiliates', icon: Handshake },
+    { name: 'Промокоды', href: '/admin/promos', icon: Ticket },
   ];
 
   return (
@@ -84,6 +87,7 @@ export const AdminPage = () => {
           <Route path="/rates" element={<ManageRates />} />
           <Route path="/ai" element={<ManageAIContent />} />
           <Route path="/affiliates" element={<ManageAffiliates />} />
+          <Route path="/promos" element={<ManagePromoCodes />} />
         </Routes>
       </main>
     </div>

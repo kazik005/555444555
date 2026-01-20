@@ -16,7 +16,8 @@ import {
   UserCircle,
   Newspaper,
   Coins,
-  Sparkles
+  Sparkles,
+  Ticket
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -27,9 +28,12 @@ export const Navbar = () => {
 
   const navItems = [
     { name: 'Главная', href: '/', icon: LayoutDashboard },
-    { name: 'Офферы', href: '/offers', icon: CreditCard },
+    { name: 'Займы', href: '/offers?category=loans', icon: CreditCard },
+    { name: 'Кредиты', href: '/offers?category=credits', icon: CreditCard },
+    { name: 'Кредитные карты', href: '/offers?category=cards', icon: CreditCard },
     { name: 'Статьи', href: '/articles', icon: FileText },
     { name: 'Бизнес идеи', href: '/articles?category=business', icon: Sparkles },
+    { name: 'Промокоды', href: '/promos', icon: Ticket },
     { name: 'Крипто', href: '/crypto', icon: Coins },
     { name: 'Новости', href: '/news', icon: Newspaper },
     { name: 'Форум', href: '/forum', icon: MessageSquare },

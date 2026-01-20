@@ -78,9 +78,9 @@ export const ManageForum = () => {
   const fetchData = async () => {
     try {
       const [topicsData, postsData, catsData] = await Promise.all([
-        blink.db.forumTopics.list({ orderBy: { created_at: 'desc' } }),
-        blink.db.forumPosts.list({ orderBy: { created_at: 'desc' } }),
-        blink.db.categories.list({ where: { type: 'forum' } })
+        (blink.db as any).forumTopics.list({ orderBy: { created_at: 'desc' } }),
+        (blink.db as any).forumPosts.list({ orderBy: { created_at: 'desc' } }),
+        (blink.db as any).categories.list({ where: { type: 'forum' } })
       ]);
       setTopics(topicsData as Topic[]);
       setPosts(postsData as Post[]);
@@ -104,6 +104,7 @@ export const ManageForum = () => {
     }
 
     try {
+      const db = blink.db as any;
       const dataToSave = {
         name: categoryForm.name,
         slug: categoryForm.slug,
@@ -113,10 +114,10 @@ export const ManageForum = () => {
       };
 
       if (editingCategoryId) {
-        await blink.db.categories.update(editingCategoryId, dataToSave);
+        await db.categories.update(editingCategoryId, dataToSave);
         toast.success('Категория обновлена');
       } else {
-        await blink.db.categories.create(dataToSave);
+        await db.categories.create(dataToSave);
         toast.success('Категория создана');
       }
       setIsCategoryDialogOpen(false);
@@ -136,7 +137,7 @@ export const ManageForum = () => {
   const handleDeleteCategory = async (id: string) => {
     if (!window.confirm('Удалить категорию?')) return;
     try {
-      await blink.db.categories.delete(id);
+      await (blink.db as any).categories.delete(id);
       toast.success('Категория удалена');
       fetchData();
     } catch (error) {
@@ -157,6 +158,7 @@ export const ManageForum = () => {
     }
 
     try {
+      const db = blink.db as any;
       const dataToSave = {
         title: topicForm.title,
         category_id: topicForm.category_id,
@@ -166,13 +168,13 @@ export const ManageForum = () => {
       };
 
       if (editingTopicId) {
-        await blink.db.forumTopics.update(editingTopicId, dataToSave);
+        await db.forumTopics.update(editingTopicId, dataToSave);
         toast.success('Тема обновлена');
       } else {
-        const newTopic = await blink.db.forumTopics.create(dataToSave);
+        const newTopic = await db.forumTopics.create(dataToSave);
         // Create first post if content provided
         if (topicForm.content.trim()) {
-          await blink.db.forumPosts.create({
+          await db.forumPosts.create({
             topic_id: (newTopic as any).id,
             content: topicForm.content,
             author_id: user.id,
@@ -203,7 +205,7 @@ export const ManageForum = () => {
 
   const handleApproveTopic = async (id: string) => {
     try {
-      await blink.db.forumTopics.update(id, { is_approved: "1" });
+      await (blink.db as any).forumTopics.update(id, { is_approved: "1" });
       toast.success('Тема одобрена');
       fetchData();
     } catch (error) {
@@ -214,7 +216,7 @@ export const ManageForum = () => {
   const handleDeleteTopic = async (id: string) => {
     if (!window.confirm('Это удалит тему и все сообщения в ней. Продолжить?')) return;
     try {
-      await blink.db.forumTopics.delete(id);
+      await (blink.db as any).forumTopics.delete(id);
       toast.success('Тема удалена');
       fetchData();
     } catch (error) {
@@ -224,7 +226,7 @@ export const ManageForum = () => {
 
   const handleApprovePost = async (id: string) => {
     try {
-      await blink.db.forumPosts.update(id, { is_approved: "1" });
+      await (blink.db as any).forumPosts.update(id, { is_approved: "1" });
       toast.success('Сообщение одобрено');
       fetchData();
     } catch (error) {
@@ -235,7 +237,7 @@ export const ManageForum = () => {
   const handleDeletePost = async (id: string) => {
     if (!window.confirm('Удалить сообщение?')) return;
     try {
-      await blink.db.forumPosts.delete(id);
+      await (blink.db as any).forumPosts.delete(id);
       toast.success('Сообщение удалено');
       fetchData();
     } catch (error) {
