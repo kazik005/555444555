@@ -58,16 +58,17 @@ export const HomePage = () => {
   }, []);
 
   return (
-    <div className="flex flex-col gap-12 pb-20">
-      <section className="relative overflow-hidden pt-20 pb-12 bg-gradient-to-b from-primary/5 via-background to-background">
-        <div className="container mx-auto px-4 text-center">
-          <Badge variant="outline" className="mb-4 border-primary/20 bg-primary/5 text-primary py-1 px-4 text-xs font-semibold tracking-wide">
-            НОВЫЕ ВОЗМОЖНОСТИ 2026
+    <div className="flex flex-col gap-16 pb-20">
+      <section className="relative overflow-hidden pt-24 pb-16">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(120,50,255,0.1),rgba(255,255,255,0))]" />
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <Badge variant="outline" className="mb-6 border-primary/30 bg-primary/10 text-primary py-1.5 px-6 text-xs font-bold tracking-[0.2em] uppercase">
+            Финансовый Хаб №1 в России
           </Badge>
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-6">
-            Ваш путеводитель в мире <br />
-            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              финансовых решений
+          <h1 className="text-5xl md:text-7xl font-black tracking-tighter mb-8 leading-[1.1]">
+            Будущее ваших <br />
+            <span className="bg-gradient-to-r from-primary via-blue-500 to-accent bg-clip-text text-transparent drop-shadow-sm">
+              финансов начинается здесь
             </span>
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
