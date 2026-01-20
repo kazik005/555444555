@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { blink } from '../../lib/blink';
+import { dbAdapter } from '../../db';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
@@ -73,13 +73,12 @@ export const ManageOffers = () => {
 
   const fetchData = async () => {
     try {
-      const db = blink.db as any;
       const [offersData, catsData] = await Promise.all([
-        db.offers.list(),
-        db.categories.list({ where: { type: 'offer' } })
+        dbAdapter.offers.list(),
+        dbAdapter.categories.list({ where: (c: any, { eq }: any) => eq(c.type, 'offer') })
       ]);
-      setOffers(offersData as Offer[]);
-      setCategories(catsData as Category[]);
+      setOffers(offersData as any as Offer[]);
+      setCategories(catsData as any as Category[]);
     } catch (error) {
       console.error('Failed to fetch:', error);
     } finally {
@@ -100,26 +99,24 @@ export const ManageOffers = () => {
 
     try {
       setLoading(true);
-      const db = blink.db as any;
       const dataToSave = {
         title: formData.title,
-        category_id: formData.category_id,
+        categoryId: Number(formData.category_id),
         description: formData.description,
-        image_url: formData.image_url,
-        external_url: formData.external_url,
+        imageUrl: formData.image_url,
+        externalUrl: formData.external_url,
         rating: Number(formData.rating),
-        is_featured: formData.is_featured ? "1" : "0",
-        min_amount: Number(formData.min_amount),
-        max_amount: Number(formData.max_amount),
+        isFeatured: !!formData.is_featured,
+        minAmount: Number(formData.min_amount),
+        maxAmount: Number(formData.max_amount),
         rate: Number(formData.rate),
-        user_id: user.id
       };
 
       if (editingId) {
-        await db.offers.update(editingId, dataToSave);
+        await dbAdapter.offers.update(Number(editingId), dataToSave);
         toast.success('Оффер обновлен');
       } else {
-        await db.offers.create(dataToSave);
+        await dbAdapter.offers.create(dataToSave);
         toast.success('Оффер создан');
       }
       setIsDialogOpen(false);
@@ -153,8 +150,7 @@ export const ManageOffers = () => {
   const handleDelete = async (id: string) => {
     if (!window.confirm('Вы уверены?')) return;
     try {
-      const db = blink.db as any;
-      await db.offers.delete(id);
+      await dbAdapter.offers.delete(Number(id));
       toast.success('Оффер удален');
       fetchData();
     } catch (error) {

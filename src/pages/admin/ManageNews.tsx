@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { blink } from '../../lib/blink';
+import { dbAdapter } from '../../db';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
@@ -113,13 +113,12 @@ export const ManageNews = () => {
 
   const fetchData = async () => {
     try {
-      const db = blink.db as any;
       const [newsData, catsData] = await Promise.all([
-        db.news.list({ orderBy: { created_at: 'desc' } }),
-        db.categories.list({ where: { type: 'news' } })
+        dbAdapter.news.list({ orderBy: { created_at: 'desc' } }),
+        dbAdapter.categories.list({ where: (c: any, { eq }: any) => eq(c.type, 'news') })
       ]);
-      setNews(newsData as News[]);
-      setCategories(catsData as Category[]);
+      setNews(newsData as any as News[]);
+      setCategories(catsData as any as Category[]);
     } catch (error) {
       console.error('Failed to fetch:', error);
     } finally {
@@ -150,27 +149,25 @@ export const ManageNews = () => {
 
     try {
       setLoading(true);
-      const db = blink.db as any;
       const dataToSave = {
         title: formData.title,
         slug: formData.slug,
         content: formData.content,
         excerpt: formData.excerpt || formData.content.slice(0, 200),
-        image_url: formData.image_url,
-        source_url: formData.source_url,
-        category_id: formData.category_id,
+        imageUrl: formData.image_url,
+        sourceUrl: formData.source_url,
+        categoryId: Number(formData.category_id),
         status: formData.status,
-        is_featured: formData.is_featured ? 1 : 0,
-        meta_title: formData.meta_title || formData.title,
-        meta_description: formData.meta_description || formData.excerpt || formData.content.slice(0, 160),
-        user_id: user.id
+        isFeatured: formData.is_featured,
+        metaTitle: formData.meta_title || formData.title,
+        metaDescription: formData.meta_description || formData.excerpt || formData.content.slice(0, 160),
       };
 
       if (editingId) {
-        await db.news.update(editingId, dataToSave);
+        await dbAdapter.news.update(Number(editingId), dataToSave);
         toast.success('Новость обновлена');
       } else {
-        await db.news.create(dataToSave);
+        await dbAdapter.news.create(dataToSave);
         toast.success('Новость опубликована');
       }
       setIsDialogOpen(false);
@@ -205,8 +202,7 @@ export const ManageNews = () => {
   const handleDelete = async (id: string) => {
     if (!window.confirm('Удалить эту новость?')) return;
     try {
-      const db = blink.db as any;
-      await db.news.delete(id);
+      await dbAdapter.news.delete(Number(id));
       toast.success('Новость удалена');
       fetchData();
     } catch (error) {

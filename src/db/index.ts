@@ -29,16 +29,51 @@ export const dbAdapter = {
     list: async (params?: any) => {
       return await db.query.articles.findMany(params);
     },
+    get: async (id: number) => {
+      return await db.query.articles.findFirst({ where: (a) => eq(a.id, id) });
+    },
     create: async (data: any) => {
       return await db.insert(schema.articles).values(data);
+    },
+    update: async (id: number, data: any) => {
+      return await db.update(schema.articles).set(data).where(eq(schema.articles.id, id));
+    },
+    delete: async (id: number) => {
+      return await db.delete(schema.articles).where(eq(schema.articles.id, id));
     }
   },
   news: {
     list: async (params?: any) => {
       return await db.query.news.findMany(params);
     },
+    get: async (id: number) => {
+      return await db.query.news.findFirst({ where: (n) => eq(n.id, id) });
+    },
     create: async (data: any) => {
       return await db.insert(schema.news).values(data);
+    },
+    update: async (id: number, data: any) => {
+      return await db.update(schema.news).set(data).where(eq(schema.news.id, id));
+    },
+    delete: async (id: number) => {
+      return await db.delete(schema.news).where(eq(schema.news.id, id));
+    }
+  },
+  offers: {
+    list: async (params?: any) => {
+      return await db.query.offers.findMany(params);
+    },
+    get: async (id: number) => {
+      return await db.query.offers.findFirst({ where: (o) => eq(o.id, id) });
+    },
+    create: async (data: any) => {
+      return await db.insert(schema.offers).values(data);
+    },
+    update: async (id: number, data: any) => {
+      return await db.update(schema.offers).set(data).where(eq(schema.offers.id, id));
+    },
+    delete: async (id: number) => {
+      return await db.delete(schema.offers).where(eq(schema.offers.id, id));
     }
   }
 };

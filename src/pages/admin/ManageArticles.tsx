@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { blink } from '../../lib/blink';
+import { dbAdapter } from '../../db';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
@@ -70,13 +70,12 @@ export const ManageArticles = () => {
 
   const fetchData = async () => {
     try {
-      const db = blink.db as any;
       const [articlesData, catsData] = await Promise.all([
-        db.articles.list({ orderBy: { created_at: 'desc' } }).catch(() => []),
-        db.categories.list({ where: { type: 'article' } }).catch(() => [])
+        dbAdapter.articles.list({ orderBy: { created_at: 'desc' } }).catch(() => []),
+        dbAdapter.categories.list({ where: (c: any, { eq }: any) => eq(c.type, 'article') }).catch(() => [])
       ]);
-      setArticles(articlesData as Article[]);
-      setCategories(catsData as Category[]);
+      setArticles(articlesData as any as Article[]);
+      setCategories(catsData as any as Category[]);
     } catch (error) {
       console.error('Failed to fetch:', error);
     } finally {
@@ -102,22 +101,20 @@ export const ManageArticles = () => {
 
     try {
       setLoading(true);
-      const db = blink.db as any;
       const dataToSave = {
         title: formData.title,
         slug: formData.slug,
-        category_id: formData.category_id,
+        categoryId: Number(formData.category_id),
         content: formData.content,
-        image_url: formData.image_url,
+        imageUrl: formData.image_url,
         status: formData.status,
-        user_id: user.id
       };
 
       if (editingId) {
-        await db.articles.update(editingId, dataToSave);
+        await dbAdapter.articles.update(Number(editingId), dataToSave);
         toast.success('Статья обновлена');
       } else {
-        await db.articles.create(dataToSave);
+        await dbAdapter.articles.create(dataToSave);
         toast.success('Статья создана');
         // Notify IndexNow for SEO
         integrateIndexNow(`${window.location.origin}/articles/${dataToSave.slug}`);
@@ -149,8 +146,7 @@ export const ManageArticles = () => {
   const handleDelete = async (id: string) => {
     if (!window.confirm('Вы уверены?')) return;
     try {
-      const db = blink.db as any;
-      await db.articles.delete(id);
+      await dbAdapter.articles.delete(Number(id));
       toast.success('Статья удалена');
       fetchData();
     } catch (error) {
