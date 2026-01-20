@@ -1,0 +1,60 @@
+import express from 'express';
+import { dbAdapter } from '../src/db/index.js';
+
+const router = express.Router();
+
+const handleRequest = (fn) => async (req, res) => {
+  try {
+    const result = await fn(req);
+    res.json(result);
+  } catch (error) {
+    console.error('API Error:', error);
+    res.status(500).json({ error: error.message || 'Internal Server Error' });
+  }
+};
+
+router.get('/categories', handleRequest(() => dbAdapter.categories.list()));
+router.get('/categories/:id', handleRequest((req) => dbAdapter.categories.get(Number(req.params.id))));
+router.post('/categories', handleRequest((req) => dbAdapter.categories.create(req.body)));
+router.put('/categories/:id', handleRequest((req) => dbAdapter.categories.update(Number(req.params.id), req.body)));
+router.delete('/categories/:id', handleRequest((req) => dbAdapter.categories.delete(Number(req.params.id))));
+
+router.get('/articles', handleRequest(() => dbAdapter.articles.list()));
+router.get('/articles/:id', handleRequest((req) => dbAdapter.articles.get(Number(req.params.id))));
+router.post('/articles', handleRequest((req) => dbAdapter.articles.create(req.body)));
+router.put('/articles/:id', handleRequest((req) => dbAdapter.articles.update(Number(req.params.id), req.body)));
+router.delete('/articles/:id', handleRequest((req) => dbAdapter.articles.delete(Number(req.params.id))));
+
+router.get('/news', handleRequest(() => dbAdapter.news.list()));
+router.get('/news/:id', handleRequest((req) => dbAdapter.news.get(Number(req.params.id))));
+router.post('/news', handleRequest((req) => dbAdapter.news.create(req.body)));
+router.put('/news/:id', handleRequest((req) => dbAdapter.news.update(Number(req.params.id), req.body)));
+router.delete('/news/:id', handleRequest((req) => dbAdapter.news.delete(Number(req.params.id))));
+
+router.get('/offers', handleRequest(() => dbAdapter.offers.list()));
+router.get('/offers/:id', handleRequest((req) => dbAdapter.offers.get(Number(req.params.id))));
+router.post('/offers', handleRequest((req) => dbAdapter.offers.create(req.body)));
+router.put('/offers/:id', handleRequest((req) => dbAdapter.offers.update(Number(req.params.id), req.body)));
+router.delete('/offers/:id', handleRequest((req) => dbAdapter.offers.delete(Number(req.params.id))));
+
+router.get('/affiliates', handleRequest(() => dbAdapter.affiliates.list()));
+router.get('/affiliates/:id', handleRequest((req) => dbAdapter.affiliates.get(Number(req.params.id))));
+router.post('/affiliates', handleRequest((req) => dbAdapter.affiliates.create(req.body)));
+router.put('/affiliates/:id', handleRequest((req) => dbAdapter.affiliates.update(Number(req.params.id), req.body)));
+router.delete('/affiliates/:id', handleRequest((req) => dbAdapter.affiliates.delete(Number(req.params.id))));
+
+router.get('/rates', handleRequest(() => dbAdapter.rates.list()));
+router.put('/rates/:id', handleRequest((req) => dbAdapter.rates.update(Number(req.params.id), req.body)));
+router.delete('/rates/:id', handleRequest((req) => dbAdapter.rates.delete(Number(req.params.id))));
+
+router.get('/promo-codes', handleRequest(() => dbAdapter.promoCodes.list()));
+router.post('/promo-codes', handleRequest((req) => dbAdapter.promoCodes.create(req.body)));
+router.put('/promo-codes/:id', handleRequest((req) => dbAdapter.promoCodes.update(Number(req.params.id), req.body)));
+router.delete('/promo-codes/:id', handleRequest((req) => dbAdapter.promoCodes.delete(Number(req.params.id))));
+
+router.get('/forum-topics', handleRequest(() => dbAdapter.forumTopics.list()));
+router.post('/forum-topics', handleRequest((req) => dbAdapter.forumTopics.create(req.body)));
+router.put('/forum-topics/:id', handleRequest((req) => dbAdapter.forumTopics.update(Number(req.params.id), req.body)));
+router.delete('/forum-topics/:id', handleRequest((req) => dbAdapter.forumTopics.delete(Number(req.params.id))));
+
+export default router;

@@ -19,6 +19,9 @@ export default defineConfig({
     strictPort: true,
     host: '0.0.0.0',
     allowedHosts: true,
+    proxy: {
+      '/api': 'http://0.0.0.0:5000'
+    }
   },
   preview: {
     port: 5000,
