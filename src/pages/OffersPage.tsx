@@ -3,8 +3,10 @@ import { blink } from '../lib/blink';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
-import { CreditCard, Star, Search, Filter, SlidersHorizontal } from 'lucide-react';
+import { CreditCard, Star, Search, Filter, SlidersHorizontal, Scale } from 'lucide-react';
 import { Input } from '../components/ui/input';
+import { toast } from 'react-hot-toast';
+import { ComparisonTable } from '../components/offers/ComparisonTable';
 
 interface Offer {
   id: string;
@@ -28,6 +30,8 @@ export const OffersPage = () => {
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [compareList, setCompareList] = useState<Offer[]>([]);
+  const [isCompareOpen, setIsCompareOpen] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -54,8 +58,41 @@ export const OffersPage = () => {
     return matchesCategory && matchesSearch;
   });
 
+  const toggleCompare = (offer: Offer) => {
+    if (compareList.find(o => o.id === offer.id)) {
+      setCompareList(compareList.filter(o => o.id !== offer.id));
+    } else {
+      if (compareList.length >= 4) {
+        toast.error('Можно сравнить не более 4-х предложений');
+        return;
+      }
+      setCompareList([...compareList, offer]);
+    }
+  };
+
   return (
     <div className="container mx-auto px-4 py-12">
+      {/* Comparison Floating Button */}
+      {compareList.length > 0 && (
+        <div className="fixed bottom-8 right-8 z-[60] animate-in slide-in-from-bottom-10">
+          <Button 
+            onClick={() => setIsCompareOpen(true)}
+            className="h-16 px-8 rounded-full shadow-2xl bg-primary text-primary-foreground gap-3 hover:scale-105 transition-transform"
+          >
+            <Scale className="w-6 h-6" />
+            <span className="font-bold text-lg">Сравнить ({compareList.length})</span>
+          </Button>
+        </div>
+      )}
+
+      {isCompareOpen && (
+        <ComparisonTable 
+          offers={compareList} 
+          onRemove={(id) => setCompareList(compareList.filter(o => o.id !== id))}
+          onClose={() => setIsCompareOpen(false)}
+        />
+      )}
+
       <div className="flex flex-col gap-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -138,12 +175,20 @@ export const OffersPage = () => {
                     {offer.description}
                   </p>
                 </CardContent>
-                <CardFooter className="pt-0">
-                  <a href={offer.external_url} target="_blank" rel="noopener noreferrer" className="w-full">
+                <CardFooter className="pt-0 gap-2">
+                  <a href={offer.external_url} target="_blank" rel="noopener noreferrer" className="flex-1">
                     <Button className="w-full h-11 bg-primary hover:opacity-90 shadow-md">
-                      Перейти к оформлению
+                      Оформить
                     </Button>
                   </a>
+                  <Button 
+                    variant={compareList.find(o => o.id === offer.id) ? "default" : "outline"}
+                    size="icon" 
+                    className="h-11 w-11 shrink-0"
+                    onClick={() => toggleCompare(offer)}
+                  >
+                    <Scale className="w-4 h-4" />
+                  </Button>
                 </CardFooter>
               </Card>
             ))
