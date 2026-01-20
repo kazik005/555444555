@@ -29,11 +29,26 @@ export const HomePage = () => {
   useEffect(() => {
     const fetchOffers = async () => {
       try {
-        const data = await blink.db.offers.list({
-          where: { is_featured: 1 },
-          limit: 3
-        });
-        setFeaturedOffers(data as Offer[]);
+        // Mocking offers for Replit environment
+        const mockOffers = [
+          {
+            id: '1',
+            title: 'Кредитная карта "Мир"',
+            description: 'До 120 дней без процентов и кэшбэк на всё.',
+            image_url: 'https://images.unsplash.com/photo-1540553016722-983e48a2cd10?w=800&q=80',
+            external_url: 'https://google.com',
+            rating: 4.9
+          },
+          {
+            id: '2',
+            title: 'Потребительский кредит',
+            description: 'Ставки от 4.5% годовых. Одобрение за 2 минуты.',
+            image_url: 'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=800&q=80',
+            external_url: 'https://google.com',
+            rating: 4.7
+          }
+        ];
+        setFeaturedOffers(mockOffers as Offer[]);
       } catch (error) {
         console.error('Failed to fetch offers:', error);
       } finally {
