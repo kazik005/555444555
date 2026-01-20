@@ -11,7 +11,8 @@ import {
   Newspaper,
   Sparkles,
   Handshake,
-  Ticket
+  Ticket,
+  Coins
 } from 'lucide-react';
 import { AdminDashboard } from './admin/AdminDashboard';
 import { ManageCategories } from './admin/ManageCategories';
