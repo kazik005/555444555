@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { ShareButtons } from '../components/ShareButtons';
+import { toast } from 'react-hot-toast';
 
 interface News {
   id: string;

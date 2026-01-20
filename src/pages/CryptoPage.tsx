@@ -6,6 +6,7 @@ import { Card } from '../components/ui/card';
 import { useEffect, useState } from 'react';
 import { dbAdapter } from '../db';
 import { ArrowRight, Sparkles } from 'lucide-react';
+import { Button } from '../components/ui/button';
 
 export const CryptoPage = () => {
   const [externalNews, setExternalNews] = useState<any[]>([]);
