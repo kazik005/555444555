@@ -5,7 +5,7 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '../../components/ui/card';
 import { toast } from 'react-hot-toast';
-import { UserPlus } from 'lucide-react';
+import { UserPlus, X } from 'lucide-react';
 
 export const RegisterPage = () => {
   const [email, setEmail] = useState('');
@@ -14,6 +14,10 @@ export const RegisterPage = () => {
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
   const navigate = useNavigate();
+
+  const handleClose = () => {
+    navigate('/');
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,8 +45,24 @@ export const RegisterPage = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-[60vh]">
-      <Card className="w-full max-w-md">
+    <div className="flex items-center justify-center min-h-[60vh] relative p-4">
+      <Button 
+        variant="ghost" 
+        size="icon" 
+        className="absolute top-4 right-4 sm:hidden z-10 hover:bg-muted/50 rounded-full"
+        onClick={handleClose}
+      >
+        <X className="w-6 h-6" />
+      </Button>
+      <Card className="w-full max-w-md relative">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="absolute top-2 right-2 hidden sm:flex hover:bg-muted/50 rounded-full"
+          onClick={handleClose}
+        >
+          <X className="w-4 h-4" />
+        </Button>
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center mb-4">
             <div className="p-3 rounded-2xl bg-primary/10">
