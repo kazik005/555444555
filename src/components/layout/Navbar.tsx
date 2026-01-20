@@ -153,14 +153,20 @@ export const Navbar = () => {
 
       {/* Improved Mobile Menu Overlay */}
       {isMenuOpen && (
-        <div className="fixed inset-0 top-16 z-40 bg-background/80 backdrop-blur-sm sm:hidden" onClick={() => setIsMenuOpen(false)} />
+        <div 
+          className="fixed inset-0 top-16 z-40 bg-black/50 backdrop-blur-sm sm:hidden" 
+          onClick={() => setIsMenuOpen(false)} 
+        />
       )}
 
       {/* Improved Mobile Menu Content */}
-      <div className={cn(
-        "fixed inset-y-0 right-0 top-16 w-full max-w-sm z-50 bg-background border-l shadow-2xl transition-transform duration-300 ease-in-out sm:hidden overflow-y-auto",
-        isMenuOpen ? "translate-x-0" : "translate-x-full"
-      )}>
+      <div 
+        className={cn(
+          "fixed inset-y-0 right-0 top-16 w-full max-w-sm z-50 bg-background border-l shadow-2xl transition-all duration-300 ease-in-out sm:hidden overflow-y-auto",
+          isMenuOpen ? "translate-x-0 opacity-100" : "translate-x-full opacity-0 pointer-events-none"
+        )}
+        style={{ height: 'calc(100vh - 4rem)' }}
+      >
         <div className="p-6 space-y-8 pb-32">
           {/* User Status for Mobile */}
           <div className="p-4 rounded-2xl bg-muted/30 border border-border/50">
