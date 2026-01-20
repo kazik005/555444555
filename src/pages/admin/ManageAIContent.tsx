@@ -38,7 +38,7 @@ export const ManageAIContent = () => {
 
   useEffect(() => {
     const fetchCats = async () => {
-      const data = await blink.db.categories.list({ where: { type: 'article' } });
+      const data = await (blink.db as any).categories.list({ where: { type: 'article' } });
       setCategories(data as any[]);
     };
     fetchCats();
@@ -140,11 +140,11 @@ export const ManageAIContent = () => {
     try {
       const slug = genTitle
         .toLowerCase()
-        .replace(/[^a-z0-9а-яё\s]+/gi, '')
+        .replace(/[^a-z0-9\s]+/gi, '')
         .replace(/\s+/g, '-')
         .slice(0, 60) + '-' + Date.now().toString().slice(-4);
 
-      await blink.db.articles.create({
+      await (blink.db as any).articles.create({
         title: genTitle,
         slug,
         content: genContent,

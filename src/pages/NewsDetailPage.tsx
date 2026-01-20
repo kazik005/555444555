@@ -9,6 +9,7 @@ import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { toast } from 'react-hot-toast';
 import { SEOHead } from '../components/seo/SEOHead';
+import { CommentsSection } from '../components/comments/CommentsSection';
 
 interface News {
   id: string;
@@ -50,7 +51,7 @@ export const NewsDetailPage = () => {
   useEffect(() => {
     const fetchNews = async () => {
       try {
-        const data = await blink.db.news.list({
+        const data = await (blink.db as any).news.list({
           where: { slug },
           limit: 1
         });
@@ -60,18 +61,18 @@ export const NewsDetailPage = () => {
           setNews(newsItem);
           
           // Increment views
-          await blink.db.news.update(newsItem.id, {
+          await (blink.db as any).news.update(newsItem.id, {
             views: (newsItem.views || 0) + 1
           });
           
           // Fetch category
           if (newsItem.category_id) {
-            const catData = await blink.db.categories.get(newsItem.category_id);
+            const catData = await (blink.db as any).categories.get(newsItem.category_id);
             setCategory(catData as Category);
           }
           
           // Fetch related news
-          const related = await blink.db.news.list({
+          const related = await (blink.db as any).news.list({
             where: { 
               status: 'published',
               category_id: newsItem.category_id 
@@ -79,7 +80,7 @@ export const NewsDetailPage = () => {
             limit: 4,
             orderBy: { created_at: 'desc' }
           });
-          setRelatedNews(related.filter(n => n.id !== newsItem.id).slice(0, 3) as RelatedNews[]);
+          setRelatedNews(related.filter((n: any) => n.id !== newsItem.id).slice(0, 3) as RelatedNews[]);
         }
       } catch (error) {
         console.error('Failed to fetch news:', error);
@@ -232,7 +233,7 @@ export const NewsDetailPage = () => {
           
           {/* Related News */}
           {relatedNews.length > 0 && (
-            <div>
+            <div className="mb-12">
               <h2 className="text-2xl font-bold mb-6">Похожие новости</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {relatedNews.map(item => (
@@ -267,6 +268,9 @@ export const NewsDetailPage = () => {
               </div>
             </div>
           )}
+
+          {/* Comments Section */}
+          <CommentsSection contentId={news.id} contentType="news" />
         </div>
       </div>
     </>

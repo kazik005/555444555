@@ -15,24 +15,15 @@ import { Button } from '../../components/ui/button';
 import { toast } from 'react-hot-toast';
 
 export const AdminDashboard = () => {
-  const [stats, setStats] = useState({
-    offers: 0,
-    articles: 0,
-    topics: 0,
-    categories: 0,
-    news: 0
-  });
-  const [loading, setLoading] = useState(true);
-  const [isSeeding, setIsSeeding] = useState(false);
-
   const fetchStats = async () => {
     try {
+      const db = blink.db as any;
       const [offers, arts, topics, cats, newsCount] = await Promise.all([
-        blink.db.offers.count(),
-        blink.db.articles.count(),
-        blink.db.forumTopics.count(),
-        blink.db.categories.count(),
-        blink.db.news.count()
+        db.offers.count(),
+        db.articles.count(),
+        db.forumTopics.count(),
+        db.categories.count(),
+        db.news.count()
       ]);
       setStats({ offers, articles: arts, topics, categories: cats, news: newsCount });
     } catch (error) {
@@ -51,6 +42,7 @@ export const AdminDashboard = () => {
     
     setIsSeeding(true);
     try {
+      const db = blink.db as any;
       // 1. Create Categories
       const categories = [
         { id: 'cat_1', name: 'Кредитные карты', slug: 'credit-cards', type: 'offer', description: 'Лучшие кредитные карты с кэшбэком' },
@@ -61,7 +53,7 @@ export const AdminDashboard = () => {
       ];
 
       for (const cat of categories) {
-        await blink.db.categories.upsert({ ...cat, user_id: 'system' });
+        await db.categories.upsert({ ...cat, user_id: 'system' });
       }
 
       // 2. Create Offers
@@ -89,7 +81,7 @@ export const AdminDashboard = () => {
       ];
 
       for (const offer of offers) {
-        await blink.db.offers.upsert(offer);
+        await db.offers.upsert(offer);
       }
 
       // 3. Create Articles
@@ -117,7 +109,7 @@ export const AdminDashboard = () => {
       ];
 
       for (const art of articles) {
-        await blink.db.articles.upsert(art);
+        await db.articles.upsert(art);
       }
 
       // 4. Create News
@@ -136,7 +128,7 @@ export const AdminDashboard = () => {
       ];
 
       for (const item of news) {
-        await blink.db.news.upsert(item);
+        await db.news.upsert(item);
       }
 
       // 5. Create Rates
@@ -147,7 +139,7 @@ export const AdminDashboard = () => {
       ];
 
       for (const rate of rates) {
-        await blink.db.currencyRates.upsert(rate);
+        await db.currencyRates.upsert(rate);
       }
 
       toast.success('Демо-данные успешно добавлены!');

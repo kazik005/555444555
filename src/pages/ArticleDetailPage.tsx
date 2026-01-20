@@ -6,6 +6,7 @@ import { Badge } from '../components/ui/badge';
 import { Clock, User, ArrowLeft, Eye, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
+import { CommentsSection } from '../components/comments/CommentsSection';
 
 interface Article {
   id: string;
@@ -112,6 +113,11 @@ export const ArticleDetailPage = () => {
             ))}
           </div>
         </article>
+
+        {/* Comments Section */}
+        <div className="max-w-3xl mx-auto mt-8">
+          <CommentsSection contentId={article.id} contentType="article" />
+        </div>
       </div>
     </div>
   );

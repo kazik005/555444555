@@ -48,12 +48,12 @@ export const NewsPage = () => {
     const fetchData = async () => {
       try {
         const [newsData, catsData] = await Promise.all([
-          blink.db.news.list({
+          (blink.db as any).news.list({
             where: { status: 'published' },
             orderBy: { created_at: 'desc' },
             limit: 50
           }),
-          blink.db.categories.list({ where: { type: 'news' } })
+          (blink.db as any).categories.list({ where: { type: 'news' } })
         ]);
         setNews(newsData as News[]);
         setCategories(catsData as Category[]);
