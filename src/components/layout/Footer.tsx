@@ -20,7 +20,9 @@ export const Footer = () => {
 
     setLoading(true);
     try {
-      const existing = await blink.db.newsletterSubscriptions.list({
+      // Using generic access to db as newsletterSubscriptions might not be in the type definition
+      const db = blink.db as any;
+      const existing = await db.newsletterSubscriptions.list({
         where: { email },
         limit: 1
       });
@@ -31,7 +33,7 @@ export const Footer = () => {
         return;
       }
 
-      await blink.db.newsletterSubscriptions.create({
+      await db.newsletterSubscriptions.create({
         id: crypto.randomUUID(),
         email,
         isActive: 1,

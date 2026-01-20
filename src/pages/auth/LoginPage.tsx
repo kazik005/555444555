@@ -85,7 +85,7 @@ export const LoginPage = () => {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-sm font-medium">Пароль</label>
-                <Link to="/forgot-password" size="sm" className="text-sm text-primary hover:underline">
+                <Link to="/forgot-password" title="Забыли пароль?" className="text-sm text-primary hover:underline">
                   Забыли пароль?
                 </Link>
               </div>
