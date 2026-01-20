@@ -70,5 +70,6 @@ export const dbAdapter = {
   },
   externalNews: {
     list: (type: 'finance' | 'crypto') => fetchApi(`/news-parse/news/external?type=${type}`),
+    sync: (type: 'finance' | 'crypto') => fetchApi(`/news-parse/sync`, { method: 'POST', body: JSON.stringify({ type }) }),
   }
 };

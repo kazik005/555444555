@@ -10,6 +10,20 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 export const CryptoPage = () => {
   const [externalNews, setExternalNews] = useState<any[]>([]);
   const [loadingNews, setLoadingNews] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+
+  const handleSync = async () => {
+    setSyncing(true);
+    try {
+      await (dbAdapter as any).externalNews.sync('crypto');
+      alert('Крипто-новости успешно обновлены и рерайтнуты AI');
+      window.location.reload();
+    } catch (error) {
+      alert('Ошибка при синхронизации');
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   useEffect(() => {
     const fetchNews = async () => {
@@ -57,9 +71,20 @@ export const CryptoPage = () => {
         </div>
 
         <div className="space-y-6">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-6 h-6 text-yellow-500" />
-            <h2 className="text-2xl font-bold">Крипто-новости</h2>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-6 h-6 text-yellow-500" />
+              <h2 className="text-2xl font-bold">Крипто-новости</h2>
+            </div>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={handleSync} 
+              disabled={syncing}
+              className="gap-2"
+            >
+              {syncing ? 'Синхронизация...' : 'Обновить AI новости'}
+            </Button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {loadingNews ? (

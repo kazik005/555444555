@@ -1,9 +1,12 @@
 import express from 'express';
 import axios from 'axios';
 import { XMLParser } from 'fast-xml-parser';
+import * as cheerio from 'cheerio';
+import { dbAdapter } from '../db/server.js';
+import { replit } from "@replit/ai-sdk";
 
 const router = express.Router();
-const parser = XMLParser ? new XMLParser() : { parse: (str: string) => ({}) };
+const parser = new XMLParser();
 
 const FEEDS = {
   finance: [
@@ -18,30 +21,124 @@ const FEEDS = {
   ]
 };
 
-async function fetchRss(url: string) {
+async function rewriteWithAI(title: string, content: string) {
   try {
-    const response = await axios.get(url, { timeout: 5000 });
-    const jsonObj = parser.parse(response.data);
-    const items = jsonObj.rss?.channel?.item || [];
-    return (Array.isArray(items) ? items : [items]).map((item: any) => ({
-      title: item.title,
-      link: item.link,
-      pubDate: item.pubDate,
-      description: item.description?.replace(/<[^>]*>?/gm, '').slice(0, 200) + '...',
-      source: new URL(url).hostname
-    }));
+    const { text } = await replit.ai.generateText({
+      model: "gpt-4o",
+      messages: [
+        {
+          role: "system",
+          content: "Ты профессиональный финансовый редактор. Сделай рерайт новости на русском языке. Сделай заголовок привлекательным, а текст информативным и уникальным. Сохрани смысл. Формат ответа JSON: { \"title\": \"...\", \"content\": \"...\" }"
+        },
+        {
+          role: "user",
+          content: `Заголовок: ${title}\nТекст: ${content}`
+        }
+      ],
+      response_format: { type: "json_object" }
+    });
+    return JSON.parse(text);
   } catch (error) {
-    console.error(`Error fetching RSS from ${url}:`, error);
-    return [];
+    console.error("AI Rewrite error:", error);
+    return { title, content };
   }
 }
+
+async function fetchFullContent(url: string) {
+  try {
+    const { data } = await axios.get(url, { timeout: 10000 });
+    const $ = cheerio.load(data);
+    
+    // Remove unwanted elements
+    $('script, style, iframe, nav, footer, header, .ads, .social-share').remove();
+    
+    let content = '';
+    let imageUrl = '';
+
+    // Common article selectors
+    const article = $('article, .article, .post-content, .entry-content, .js-mediator-article');
+    if (article.length > 0) {
+      content = article.text().trim();
+      imageUrl = article.find('img').first().attr('src') || '';
+    } else {
+      content = $('p').map((i, el) => $(el).text()).get().join('\n');
+      imageUrl = $('img').first().attr('src') || '';
+    }
+
+    if (imageUrl && !imageUrl.startsWith('http')) {
+      const parsedUrl = new URL(url);
+      imageUrl = `${parsedUrl.protocol}//${parsedUrl.hostname}${imageUrl}`;
+    }
+
+    return { content: content.slice(0, 3000), imageUrl };
+  } catch (error) {
+    console.error(`Error fetching full content from ${url}:`, error);
+    return { content: '', imageUrl: '' };
+  }
+}
+
+router.post('/sync', async (req, res) => {
+  const type = req.body.type === 'crypto' ? 'crypto' : 'finance';
+  const urls = FEEDS[type as keyof typeof FEEDS];
+  const results = [];
+
+  try {
+    for (const url of urls) {
+      const response = await axios.get(url, { timeout: 5000 });
+      const jsonObj = parser.parse(response.data);
+      const items = jsonObj.rss?.channel?.item || [];
+      const feedItems = Array.isArray(items) ? items : [items];
+
+      // Process top 2 news from each feed to avoid timeouts
+      for (const item of feedItems.slice(0, 2)) {
+        const full = await fetchFullContent(item.link);
+        if (full.content) {
+          const rewritten = await rewriteWithAI(item.title, full.content);
+          
+          const newsData = {
+            title: rewritten.title,
+            slug: rewritten.title.toLowerCase().replace(/[^a-z0-9а-я]+/g, '-').slice(0, 100),
+            content: rewritten.content,
+            excerpt: rewritten.content.slice(0, 200),
+            image_url: full.imageUrl || '',
+            source_url: item.link,
+            category_id: type === 'crypto' ? 'crypto' : 'finance',
+            status: 'published',
+            is_featured: 0,
+            views: 0,
+            created_at: new Date()
+          };
+
+          await dbAdapter.news.create(newsData);
+          results.push(newsData);
+        }
+      }
+    }
+    res.json({ success: true, count: results.length });
+  } catch (error) {
+    console.error("Sync error:", error);
+    res.status(500).json({ error: 'Failed to sync news' });
+  }
+});
 
 router.get('/news/external', async (req, res) => {
   const type = req.query.type === 'crypto' ? 'crypto' : 'finance';
   const urls = FEEDS[type as keyof typeof FEEDS];
   
   try {
-    const results = await Promise.all(urls.map(url => fetchRss(url)));
+    const results = await Promise.all(urls.map(async url => {
+      const response = await axios.get(url, { timeout: 5000 });
+      const jsonObj = parser.parse(response.data);
+      const items = jsonObj.rss?.channel?.item || [];
+      return (Array.isArray(items) ? items : [items]).map((item: any) => ({
+        title: item.title,
+        link: item.link,
+        pubDate: item.pubDate,
+        description: item.description?.replace(/<[^>]*>?/gm, '').slice(0, 200) + '...',
+        source: new URL(url).hostname
+      }));
+    }));
+    
     const allNews = results.flat().sort((a, b) => 
       new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime()
     ).slice(0, 15);

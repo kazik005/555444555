@@ -46,6 +46,20 @@ export const NewsPage = () => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [externalNews, setExternalNews] = useState<any[]>([]);
   const [loadingExternal, setLoadingExternal] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+
+  const handleSync = async () => {
+    setSyncing(true);
+    try {
+      await (dbAdapter as any).externalNews.sync('finance');
+      toast.success('Новости успешно обновлены и рерайтнуты AI');
+      window.location.reload();
+    } catch (error) {
+      toast.error('Ошибка при синхронизации');
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   useEffect(() => {
     const fetchExternal = async () => {
@@ -118,9 +132,20 @@ export const NewsPage = () => {
       </div>
 
       <div className="mb-16">
-        <div className="flex items-center gap-2 mb-6">
-          <Sparkles className="w-6 h-6 text-primary" />
-          <h2 className="text-2xl font-bold">Мировые финансовые новости</h2>
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-6 h-6 text-primary" />
+            <h2 className="text-2xl font-bold">Мировые финансовые новости</h2>
+          </div>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={handleSync} 
+            disabled={syncing}
+            className="gap-2"
+          >
+            {syncing ? 'Синхронизация...' : 'Обновить AI новости'}
+          </Button>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {loadingExternal ? (
