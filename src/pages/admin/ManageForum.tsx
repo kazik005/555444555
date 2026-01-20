@@ -74,7 +74,7 @@ export const ManageForum = () => {
   
   // Form states
   const [categoryForm, setCategoryForm] = useState({ name: '', slug: '', description: '' });
-  const [topicForm, setTopicForm] = useState({ title: '', category_id: '', content: '' });
+  const [topicForm, setTopicForm] = useState({ title: '', category_id: '', content: '', image_url: '' });
 
   const fetchData = async () => {
     try {
@@ -165,6 +165,7 @@ export const ManageForum = () => {
         category_id: topicForm.category_id,
         author_id: user.id,
         is_approved: "1",
+        image_url: topicForm.image_url,
         user_id: user.id
       };
 
@@ -197,6 +198,20 @@ export const ManageForum = () => {
     setEditingTopicId(topic.id);
     setTopicForm({ title: topic.title, category_id: topic.category_id, content: '' });
     setIsTopicDialogOpen(true);
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      toast.loading('Загрузка изображения...', { id: 'upload' });
+      const { url } = await blink.storage.upload(file);
+      setTopicForm(prev => ({ ...prev, image_url: url }));
+      toast.success('Изображение загружено', { id: 'upload' });
+    } catch (error) {
+      toast.error('Ошибка при загрузке', { id: 'upload' });
+    }
   };
 
   const resetTopicForm = () => {
@@ -335,8 +350,30 @@ export const ManageForum = () => {
                     onChange={(e) => setTopicForm({ ...topicForm, title: e.target.value })}
                   />
                 </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Категория</label>
+                <div className="col-span-2 space-y-2">
+                  <label className="text-sm font-medium">Изображение (URL или файл)</label>
+                  <div className="flex gap-2">
+                    <Input 
+                      placeholder="https://image.com/topic.jpg" 
+                      value={topicForm.image_url}
+                      onChange={(e) => setTopicForm({ ...topicForm, image_url: e.target.value })}
+                    />
+                    <Input 
+                      type="file"
+                      className="hidden"
+                      id="image-upload"
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                    />
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={() => document.getElementById('image-upload')?.click()}
+                    >
+                      Загрузить
+                    </Button>
+                  </div>
+                </div>
                   <Select 
                     value={topicForm.category_id} 
                     onValueChange={(val) => setTopicForm({ ...topicForm, category_id: val })}

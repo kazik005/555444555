@@ -153,6 +153,20 @@ export const ManageArticles = () => {
     }
   };
 
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      toast.loading('Загрузка изображения...', { id: 'upload' });
+      const { url } = await blink.storage.upload(file);
+      setFormData(prev => ({ ...prev, image_url: url }));
+      toast.success('Изображение загружено', { id: 'upload' });
+    } catch (error) {
+      toast.error('Ошибка при загрузке', { id: 'upload' });
+    }
+  };
+
   const resetForm = () => {
     setEditingId(null);
     setFormData({ 
@@ -243,12 +257,28 @@ export const ManageArticles = () => {
                 </Select>
               </div>
               <div className="col-span-2 space-y-2">
-                <label className="text-sm font-medium">URL изображения</label>
-                <Input 
-                  placeholder="https://image.com/article.jpg" 
-                  value={formData.image_url}
-                  onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                />
+                <label className="text-sm font-medium">Изображение (URL или файл)</label>
+                <div className="flex gap-2">
+                  <Input 
+                    placeholder="https://image.com/article.jpg" 
+                    value={formData.image_url}
+                    onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
+                  />
+                  <Input 
+                    type="file"
+                    className="hidden"
+                    id="image-upload"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                  />
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => document.getElementById('image-upload')?.click()}
+                  >
+                    Загрузить
+                  </Button>
+                </div>
               </div>
               <div className="col-span-2 space-y-2">
                 <label className="text-sm font-medium">Содержание</label>

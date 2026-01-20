@@ -40,6 +40,9 @@ interface Offer {
   external_url: string;
   rating: number;
   is_featured: number;
+  min_amount?: number;
+  max_amount?: number;
+  rate?: number;
 }
 
 interface Category {
@@ -62,7 +65,10 @@ export const ManageOffers = () => {
     image_url: '',
     external_url: '',
     rating: 5.0,
-    is_featured: 0
+    is_featured: 0,
+    min_amount: 0,
+    max_amount: 0,
+    rate: 0
   });
 
   const fetchData = async () => {
@@ -103,6 +109,9 @@ export const ManageOffers = () => {
         external_url: formData.external_url,
         rating: Number(formData.rating),
         is_featured: formData.is_featured ? "1" : "0",
+        min_amount: Number(formData.min_amount),
+        max_amount: Number(formData.max_amount),
+        rate: Number(formData.rate),
         user_id: user.id
       };
 
@@ -133,7 +142,10 @@ export const ManageOffers = () => {
       image_url: offer.image_url || '',
       external_url: offer.external_url,
       rating: Number(offer.rating) || 5.0,
-      is_featured: Number(offer.is_featured) > 0 ? 1 : 0
+      is_featured: Number(offer.is_featured) > 0 ? 1 : 0,
+      min_amount: offer.min_amount || 0,
+      max_amount: offer.max_amount || 0,
+      rate: offer.rate || 0
     });
     setIsDialogOpen(true);
   };
@@ -159,8 +171,25 @@ export const ManageOffers = () => {
       image_url: '', 
       external_url: '', 
       rating: 5.0,
-      is_featured: 0 
+      is_featured: 0,
+      min_amount: 0,
+      max_amount: 0,
+      rate: 0
     });
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      toast.loading('Загрузка изображения...', { id: 'upload' });
+      const { url } = await blink.storage.upload(file);
+      setFormData(prev => ({ ...prev, image_url: url }));
+      toast.success('Изображение загружено', { id: 'upload' });
+    } catch (error) {
+      toast.error('Ошибка при загрузке', { id: 'upload' });
+    }
   };
 
   return (
@@ -229,13 +258,57 @@ export const ManageOffers = () => {
                   onChange={(e) => setFormData({ ...formData, external_url: e.target.value })}
                 />
               </div>
-              <div className="col-span-2 space-y-2">
-                <label className="text-sm font-medium">URL изображения</label>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Сумма от</label>
                 <Input 
-                  placeholder="https://image.com/logo.png" 
-                  value={formData.image_url}
-                  onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
+                  type="number"
+                  placeholder="0" 
+                  value={formData.min_amount}
+                  onChange={(e) => setFormData({ ...formData, min_amount: parseFloat(e.target.value) })}
                 />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Сумма до</label>
+                <Input 
+                  type="number"
+                  placeholder="1000000" 
+                  value={formData.max_amount}
+                  onChange={(e) => setFormData({ ...formData, max_amount: parseFloat(e.target.value) })}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Ставка (%)</label>
+                <Input 
+                  type="number"
+                  step="0.01"
+                  placeholder="12.5" 
+                  value={formData.rate}
+                  onChange={(e) => setFormData({ ...formData, rate: parseFloat(e.target.value) })}
+                />
+              </div>
+              <div className="col-span-2 space-y-2">
+                <label className="text-sm font-medium">Изображение (URL или файл)</label>
+                <div className="flex gap-2">
+                  <Input 
+                    placeholder="https://image.com/logo.png" 
+                    value={formData.image_url}
+                    onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
+                  />
+                  <Input 
+                    type="file"
+                    className="hidden"
+                    id="image-upload"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                  />
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => document.getElementById('image-upload')?.click()}
+                  >
+                    Загрузить
+                  </Button>
+                </div>
               </div>
               <div className="col-span-2 space-y-2">
                 <label className="text-sm font-medium">Описание</label>

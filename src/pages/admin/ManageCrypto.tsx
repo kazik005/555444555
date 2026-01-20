@@ -197,6 +197,20 @@ export const ManageCrypto = () => {
     }
   };
 
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      toast.loading('Загрузка изображения...', { id: 'upload' });
+      const { url } = await blink.storage.upload(file);
+      setFormData(prev => ({ ...prev, image_url: url }));
+      toast.success('Изображение загружено', { id: 'upload' });
+    } catch (error) {
+      toast.error('Ошибка при загрузке', { id: 'upload' });
+    }
+  };
+
   const resetForm = () => {
     setEditingId(null);
     setFormData({ 
@@ -323,7 +337,29 @@ export const ManageCrypto = () => {
                 <Input value={formData.slug} onChange={(e) => setFormData({...formData, slug: e.target.value})} />
               </div>
               <div className="col-span-2 space-y-2">
-                <label className="text-sm font-medium">Контент *</label>
+                <label className="text-sm font-medium">Изображение (URL или файл)</label>
+                <div className="flex gap-2">
+                  <Input 
+                    placeholder="https://image.com/crypto.jpg" 
+                    value={formData.image_url}
+                    onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
+                  />
+                  <Input 
+                    type="file"
+                    className="hidden"
+                    id="image-upload"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                  />
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => document.getElementById('image-upload')?.click()}
+                  >
+                    Загрузить
+                  </Button>
+                </div>
+              </div>
                 <Textarea className="min-h-[200px]" value={formData.content} onChange={(e) => setFormData({...formData, content: e.target.value})} />
               </div>
             </div>
