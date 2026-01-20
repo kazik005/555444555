@@ -435,7 +435,7 @@ export const ManageForum = () => {
                         {forumCategories.find(c => c.id === topic.category_id)?.name || 'N/A'}
                       </TableCell>
                       <TableCell className="text-xs">
-                        {format(new Date(topic.created_at), 'dd.MM.yyyy HH:mm', { locale: ru })}
+                        {topic.created_at ? format(new Date(topic.created_at), 'dd.MM.yyyy HH:mm', { locale: ru }) : '-'}
                       </TableCell>
                       <TableCell>
                         {Number(topic.is_approved) > 0 ? (
@@ -490,7 +490,7 @@ export const ManageForum = () => {
                         {post.content}
                       </TableCell>
                       <TableCell className="text-xs">
-                        {format(new Date(post.created_at), 'dd.MM.yyyy HH:mm', { locale: ru })}
+                        {post.created_at ? format(new Date(post.created_at), 'dd.MM.yyyy HH:mm', { locale: ru }) : '-'}
                       </TableCell>
                       <TableCell>
                         {Number(post.is_approved) > 0 ? (
