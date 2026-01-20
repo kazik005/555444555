@@ -54,15 +54,20 @@ export const Footer = () => {
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="col-span-1 md:col-span-1">
-            <Link to="/" className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-bold">
+            <Link to="/" className="flex items-center gap-2 mb-4 group shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary via-primary/80 to-accent flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-primary/20 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:shadow-primary/40">
                 M
               </div>
-              <span className="text-xl font-bold tracking-tight text-foreground">
-                M-etod Hub
-              </span>
+              <div className="flex flex-col">
+                <span className="text-xl font-black tracking-tight bg-gradient-to-r from-primary via-primary to-accent bg-clip-text text-transparent leading-none">
+                  M-etod Hub
+                </span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60 leading-none mt-1">
+                  Finance portal
+                </span>
+              </div>
             </Link>
-            <p className="text-sm text-muted-foreground max-w-xs">
+            <p className="text-sm text-muted-foreground max-w-xs mt-4">
               Ваш надежный партнер в мире финансов. Лучшие офферы, актуальные статьи и живое сообщество.
             </p>
           </div>
