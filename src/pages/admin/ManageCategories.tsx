@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { blink } from '../../lib/blink';
+import { dbAdapter } from '../../db';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
@@ -56,8 +56,7 @@ export const ManageCategories = () => {
 
   const fetchCategories = async () => {
     try {
-      const db = blink.db as any;
-      const data = await db.categories.list({ orderBy: { type: 'asc' } });
+      const data = await dbAdapter.categories.list({ orderBy: { type: 'asc' } });
       setCategories(data as Category[]);
     } catch (error) {
       console.error('Failed to fetch categories:', error);
@@ -79,20 +78,18 @@ export const ManageCategories = () => {
 
     try {
       setLoading(true);
-      const db = blink.db as any;
       const dataToSave = {
         name: formData.name,
         slug: formData.slug,
         type: formData.type,
         description: formData.description,
-        user_id: user.id
       };
 
       if (editingId) {
-        await db.categories.update(editingId, dataToSave);
+        await dbAdapter.categories.update(Number(editingId), dataToSave);
         toast.success('Категория обновлена');
       } else {
-        await db.categories.create(dataToSave);
+        await dbAdapter.categories.create(dataToSave);
         toast.success('Категория создана');
       }
       setIsDialogOpen(false);
@@ -120,8 +117,7 @@ export const ManageCategories = () => {
   const handleDelete = async (id: string) => {
     if (!window.confirm('Вы уверены?')) return;
     try {
-      const db = blink.db as any;
-      await db.categories.delete(id);
+      await dbAdapter.categories.delete(Number(id));
       toast.success('Категория удалена');
       fetchCategories();
     } catch (error) {
