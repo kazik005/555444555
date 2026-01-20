@@ -91,18 +91,22 @@ export const ManageAffiliates = () => {
 
     try {
       setLoading(true);
-      const db = blink.db as any;
       const dataToSave = {
-        ...formData,
+        title: formData.title,
         slug: formData.slug || slugify(formData.title),
-        user_id: user.id
+        description: formData.description,
+        imageUrl: formData.image_url,
+        externalUrl: formData.external_url,
+        conditions: formData.conditions,
+        payout: formData.payout,
+        status: formData.status
       };
 
       if (editingId) {
-        await db.affiliates.update(editingId, dataToSave);
+        await dbAdapter.affiliates.update(Number(editingId), dataToSave);
         toast.success('Обновлено');
       } else {
-        await db.affiliates.create(dataToSave);
+        await dbAdapter.affiliates.create(dataToSave);
         toast.success('Создано');
       }
       setIsDialogOpen(false);

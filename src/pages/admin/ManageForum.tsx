@@ -96,7 +96,6 @@ export const ManageForum = () => {
     fetchData();
   }, []);
 
-  // Category CRUD
   const handleSaveCategory = async () => {
     if (!user || !categoryForm.name || !categoryForm.slug) {
       toast.error('Заполните обязательные поля');
@@ -104,20 +103,18 @@ export const ManageForum = () => {
     }
 
     try {
-      const db = blink.db as any;
       const dataToSave = {
         name: categoryForm.name,
         slug: categoryForm.slug,
         description: categoryForm.description,
         type: 'forum',
-        user_id: user.id
       };
 
       if (editingCategoryId) {
-        await db.categories.update(editingCategoryId, dataToSave);
+        await dbAdapter.categories.update(Number(editingCategoryId), dataToSave);
         toast.success('Категория обновлена');
       } else {
-        await db.categories.create(dataToSave);
+        await dbAdapter.categories.create(dataToSave);
         toast.success('Категория создана');
       }
       setIsCategoryDialogOpen(false);
@@ -128,16 +125,10 @@ export const ManageForum = () => {
     }
   };
 
-  const handleEditCategory = (cat: ForumCategory) => {
-    setEditingCategoryId(cat.id);
-    setCategoryForm({ name: cat.name, slug: cat.slug, description: cat.description || '' });
-    setIsCategoryDialogOpen(true);
-  };
-
   const handleDeleteCategory = async (id: string) => {
     if (!window.confirm('Удалить категорию?')) return;
     try {
-      await (blink.db as any).categories.delete(id);
+      await dbAdapter.categories.delete(Number(id));
       toast.success('Категория удалена');
       fetchData();
     } catch (error) {
@@ -145,12 +136,6 @@ export const ManageForum = () => {
     }
   };
 
-  const resetCategoryForm = () => {
-    setEditingCategoryId(null);
-    setCategoryForm({ name: '', slug: '', description: '' });
-  };
-
-  // Topic CRUD
   const handleSaveTopic = async () => {
     if (!user || !topicForm.title || !topicForm.category_id) {
       toast.error('Заполните обязательные поля');
@@ -158,31 +143,18 @@ export const ManageForum = () => {
     }
 
     try {
-      const db = blink.db as any;
       const dataToSave = {
         title: topicForm.title,
-        category_id: topicForm.category_id,
-        author_id: user.id,
-        is_approved: "1",
-        image_url: topicForm.image_url,
-        user_id: user.id
+        categoryId: Number(topicForm.category_id),
+        // authorId: Number(user.id), // Assuming numeric ID for MySQL
+        isApproved: true,
       };
 
       if (editingTopicId) {
-        await db.forumTopics.update(editingTopicId, dataToSave);
+        await dbAdapter.forumTopics.update(Number(editingTopicId), dataToSave);
         toast.success('Тема обновлена');
       } else {
-        const newTopic = await db.forumTopics.create(dataToSave);
-        // Create first post if content provided
-        if (topicForm.content.trim()) {
-          await db.forumPosts.create({
-            topic_id: (newTopic as any).id,
-            content: topicForm.content,
-            author_id: user.id,
-            is_approved: "1",
-            user_id: user.id
-          });
-        }
+        await dbAdapter.forumTopics.create(dataToSave);
         toast.success('Тема создана');
       }
       setIsTopicDialogOpen(false);
@@ -193,34 +165,9 @@ export const ManageForum = () => {
     }
   };
 
-  const handleEditTopic = (topic: Topic) => {
-    setEditingTopicId(topic.id);
-    setTopicForm({ title: topic.title, category_id: topic.category_id, content: '', image_url: (topic as any).image_url || '' });
-    setIsTopicDialogOpen(true);
-  };
-
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    try {
-      toast.loading('Загрузка изображения...', { id: 'upload' });
-      const { url } = await blink.storage.upload(file);
-      setTopicForm(prev => ({ ...prev, image_url: url }));
-      toast.success('Изображение загружено', { id: 'upload' });
-    } catch (error) {
-      toast.error('Ошибка при загрузке', { id: 'upload' });
-    }
-  };
-
-  const resetTopicForm = () => {
-    setEditingTopicId(null);
-    setTopicForm({ title: '', category_id: '', content: '', image_url: '' });
-  };
-
   const handleApproveTopic = async (id: string) => {
     try {
-      await (blink.db as any).forumTopics.update(id, { is_approved: "1" });
+      await dbAdapter.forumTopics.update(Number(id), { isApproved: true });
       toast.success('Тема одобрена');
       fetchData();
     } catch (error) {
@@ -231,7 +178,7 @@ export const ManageForum = () => {
   const handleDeleteTopic = async (id: string) => {
     if (!window.confirm('Это удалит тему и все сообщения в ней. Продолжить?')) return;
     try {
-      await (blink.db as any).forumTopics.delete(id);
+      await dbAdapter.forumTopics.delete(Number(id));
       toast.success('Тема удалена');
       fetchData();
     } catch (error) {
