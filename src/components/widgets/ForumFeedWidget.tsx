@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { blink } from '../../lib/blink';
+import { dbAdapter } from '@/db';
 import { MessageSquare, ArrowRight, User, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
@@ -20,7 +20,7 @@ export const ForumFeedWidget = () => {
   useEffect(() => {
     const fetchTopics = async () => {
       try {
-        const data = await blink.db.forumTopics.list({
+        const data = await dbAdapter.forumTopics.list({
           limit: 5,
           orderBy: { created_at: 'desc' }
         });

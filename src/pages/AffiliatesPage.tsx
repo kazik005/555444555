@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { blink } from '../lib/blink';
+import { dbAdapter } from '@/db';
 import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { ExternalLink, ArrowRight, Wallet } from 'lucide-react';
@@ -20,7 +20,7 @@ export const AffiliatesPage = () => {
   useEffect(() => {
     const fetch = async () => {
       try {
-        const db = blink.db as any;
+        const db = dbAdapter as any;
         if (db && db.affiliates) {
           const data = await db.affiliates.list().catch(() => []);
           setItems(data as Affiliate[]);

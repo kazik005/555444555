@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { blink } from '../../lib/blink';
+import { dbAdapter } from '@/db';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { MessageSquare, User, Clock, Eye, Plus, ArrowLeft } from 'lucide-react';
@@ -42,8 +42,8 @@ export const ForumTopicsPage = () => {
   const fetchTopics = async () => {
     try {
       const [topicsData, catData] = await Promise.all([
-        blink.db.forumTopics.list({ where: { category_id: categoryId }, orderBy: { created_at: 'desc' } }),
-        blink.db.categories.get(categoryId!)
+        dbAdapter.forumTopics.list({ where: { category_id: categoryId }, orderBy: { created_at: 'desc' } }),
+        dbAdapter.categories.get(categoryId!)
       ]);
       setTopics(topicsData as Topic[]);
       setCategory(catData);
@@ -63,14 +63,14 @@ export const ForumTopicsPage = () => {
     if (!newTitle.trim() || !newContent.trim()) return;
 
     try {
-      const topic = await blink.db.forumTopics.create({
+      const topic = await dbAdapter.forumTopics.create({
         title: newTitle,
         category_id: categoryId,
         author_id: user.id,
         user_id: user.id // For RLS
       });
 
-      await blink.db.forumPosts.create({
+      await dbAdapter.forumPosts.create({
         topic_id: topic.id,
         content: newContent,
         author_id: user.id,

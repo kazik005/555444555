@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { blink } from '../../lib/blink';
+import { dbAdapter } from '@/db';
 import { toast } from 'react-hot-toast';
 import { Mail, CheckCircle2, Loader2 } from 'lucide-react';
 
@@ -22,7 +22,7 @@ export const NewsletterSubscription = () => {
     setLoading(true);
     try {
       // Check if already subscribed
-      const existing = await blink.db.newsletterSubscriptions.list({
+      const existing = await dbAdapter.newsletterSubscriptions.list({
         where: { email },
         limit: 1
       });
@@ -34,7 +34,7 @@ export const NewsletterSubscription = () => {
       }
 
       // Create new subscription
-      await blink.db.newsletterSubscriptions.create({
+      await dbAdapter.newsletterSubscriptions.create({
         id: crypto.randomUUID(),
         email,
         isActive: 1,

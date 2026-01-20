@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { blink } from '../lib/blink';
+import { dbAdapter } from '@/db';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
@@ -51,7 +51,7 @@ export const NewsDetailPage = () => {
   useEffect(() => {
     const fetchNews = async () => {
       try {
-        const data = await (blink.db as any).news.list({
+        const data = await (dbAdapter as any).news.list({
           where: { slug },
           limit: 1
         });
@@ -61,18 +61,18 @@ export const NewsDetailPage = () => {
           setNews(newsItem);
           
           // Increment views
-          await (blink.db as any).news.update(newsItem.id, {
+          await (dbAdapter as any).news.update(newsItem.id, {
             views: (newsItem.views || 0) + 1
           });
           
           // Fetch category
           if (newsItem.category_id) {
-            const catData = await (blink.db as any).categories.get(newsItem.category_id);
+            const catData = await (dbAdapter as any).categories.get(newsItem.category_id);
             setCategory(catData as Category);
           }
           
           // Fetch related news
-          const related = await (blink.db as any).news.list({
+          const related = await (dbAdapter as any).news.list({
             where: { 
               status: 'published',
               category_id: newsItem.category_id 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { blink } from '../../lib/blink';
+import { dbAdapter } from '@/db';
 import { Input } from '../ui/input';
 import { Search, Loader2, CreditCard, FileText, ArrowRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -41,11 +41,11 @@ export const LiveSearch = () => {
       setLoading(true);
       try {
         const [offers, articles] = await Promise.all([
-          blink.db.offers.list({ 
+          dbAdapter.offers.list({ 
             where: { title: { contains: query } },
             limit: 5 
           }),
-          blink.db.articles.list({ 
+          dbAdapter.articles.list({ 
             where: { title: { contains: query } },
             limit: 5 
           })

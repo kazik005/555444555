@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { blink } from '../../lib/blink';
+import { dbAdapter } from '@/db';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { MessageSquare, ChevronRight, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -18,7 +18,7 @@ export const ForumCategoriesPage = () => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const data = await blink.db.categories.list({ where: { type: 'forum' } });
+        const data = await dbAdapter.categories.list({ where: { type: 'forum' } });
         setCategories(data as Category[]);
       } catch (error) {
         console.error('Failed to fetch categories:', error);

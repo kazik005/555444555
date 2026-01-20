@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
-import { blink } from '../../lib/blink';
+import { dbAdapter } from '../../db';
 import { 
   CreditCard, 
   FileText, 
@@ -37,16 +37,21 @@ export const AdminDashboard = () => {
 
   const fetchStats = async () => {
     try {
-      const db = blink.db as any;
-      const [offers, arts, topics, cats, newsCount, cryptoCount] = await Promise.all([
-        db.offers.count().catch(() => 0),
-        db.articles.count().catch(() => 0),
-        db.forumTopics.count().catch(() => 0),
-        db.categories.count().catch(() => 0),
-        db.news.count().catch(() => 0),
-        db.cryptoRates.count().catch(() => 0)
+      const [offers, arts, topics, cats, newsCount] = await Promise.all([
+        dbAdapter.offers.list().catch(() => []),
+        dbAdapter.articles.list().catch(() => []),
+        dbAdapter.forumTopics.list().catch(() => []),
+        dbAdapter.categories.list().catch(() => []),
+        dbAdapter.news.list().catch(() => [])
       ]);
-      setStats({ offers, articles: arts, topics, categories: cats, news: newsCount, crypto: cryptoCount });
+      setStats({ 
+        offers: offers.length, 
+        articles: arts.length, 
+        topics: topics.length, 
+        categories: cats.length, 
+        news: newsCount.length, 
+        crypto: 0 
+      });
     } catch (error) {
       console.error('Failed to fetch stats:', error);
     } finally {
@@ -63,17 +68,16 @@ export const AdminDashboard = () => {
     
     setIsSeeding(true);
     try {
-      const db = blink.db as any;
       const categories = [
-        { id: 'cat_1', name: 'Кредитные карты', slug: 'credit-cards', type: 'offer', description: 'Лучшие кредитные карты с кэшбэком' },
-        { id: 'cat_2', name: 'Потребительские кредиты', slug: 'loans', type: 'offer', description: 'Кредиты на любые цели' },
-        { id: 'cat_3', name: 'Личные финансы', slug: 'personal-finance', type: 'article', description: 'Советы по экономии и накоплению' },
-        { id: 'cat_4', name: 'Инвестиции', slug: 'investments', type: 'article', description: 'Куда вложить деньги в 2026 году' },
-        { id: 'cat_5', name: 'Общий раздел', slug: 'general', type: 'forum', description: 'Обсуждение любых финансовых тем' },
+        { name: 'Кредитные карты', slug: 'credit-cards', type: 'offer', description: 'Лучшие кредитные карты с кэшбэком' },
+        { name: 'Потребительские кредиты', slug: 'loans', type: 'offer', description: 'Кредиты на любые цели' },
+        { name: 'Личные финансы', slug: 'personal-finance', type: 'article', description: 'Советы по экономии и накоплению' },
+        { name: 'Инвестиции', slug: 'investments', type: 'article', description: 'Куда вложить деньги в 2026 году' },
+        { name: 'Общий раздел', slug: 'general', type: 'forum', description: 'Обсуждение любых финансовых тем' },
       ];
 
       for (const cat of categories) {
-        await db.categories.upsert({ ...cat, user_id: 'system' });
+        await dbAdapter.categories.create(cat);
       }
 
       toast.success('Демо-данные успешно добавлены!');

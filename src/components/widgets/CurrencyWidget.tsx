@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { blink } from '../../lib/blink';
+import { dbAdapter } from '@/db';
 import { RefreshCw, TrendingUp, TrendingDown } from 'lucide-react';
 
 interface CurrencyRate {
@@ -16,7 +16,7 @@ export const CurrencyWidget = () => {
 
   const fetchRates = async () => {
     try {
-      const data = await blink.db.currencyRates.list();
+      const data = await dbAdapter.currencyRates.list();
       setRates(data as CurrencyRate[]);
     } catch (error) {
       console.error('Failed to fetch rates:', error);

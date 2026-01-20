@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { blink } from '../lib/blink';
+import { dbAdapter } from '@/db';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Clock, User, ArrowLeft, Eye, Calendar } from 'lucide-react';
@@ -27,12 +27,12 @@ export const ArticleDetailPage = () => {
   useEffect(() => {
     const fetchArticle = async () => {
       try {
-        const data = await blink.db.articles.list({ where: { slug } });
+        const data = await dbAdapter.articles.list({ where: { slug } });
         if (data.length > 0) {
           const art = data[0] as Article;
           setArticle(art);
           // Increment views
-          await blink.db.articles.update(art.id, { views: (art.views || 0) + 1 });
+          await dbAdapter.articles.update(art.id, { views: (art.views || 0) + 1 });
         }
       } catch (error) {
         console.error('Failed to fetch article:', error);

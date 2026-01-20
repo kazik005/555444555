@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { blink } from '../../lib/blink';
+import { dbAdapter } from '@/db';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader } from '../../components/ui/card';
 import { MessageSquare, User, Clock, ArrowLeft, Send } from 'lucide-react';
@@ -39,15 +39,15 @@ export const ForumTopicDetailPage = () => {
   const fetchData = async () => {
     try {
       const [topicData, postsData] = await Promise.all([
-        blink.db.forumTopics.get(topicId!),
-        blink.db.forumPosts.list({ where: { topic_id: topicId }, orderBy: { created_at: 'asc' } })
+        dbAdapter.forumTopics.get(topicId!),
+        dbAdapter.forumPosts.list({ where: { topic_id: topicId }, orderBy: { created_at: 'asc' } })
       ]);
       
       if (topicData) {
         setTopic(topicData as Topic);
         setPosts(postsData as Post[]);
         // Increment views
-        await blink.db.forumTopics.update(topicId!, { views: (topicData.views || 0) + 1 });
+        await dbAdapter.forumTopics.update(topicId!, { views: (topicData.views || 0) + 1 });
       }
     } catch (error) {
       console.error('Failed to fetch data:', error);
@@ -66,7 +66,7 @@ export const ForumTopicDetailPage = () => {
 
     setIsSubmitting(true);
     try {
-      await blink.db.forumPosts.create({
+      await dbAdapter.forumPosts.create({
         topic_id: topicId,
         content: newReply,
         author_id: user.id,
@@ -74,7 +74,7 @@ export const ForumTopicDetailPage = () => {
       });
 
       // Update last_post_at
-      await blink.db.forumTopics.update(topicId!, { last_post_at: new Date() });
+      await dbAdapter.forumTopics.update(topicId!, { last_post_at: new Date() });
 
       toast.success('Ответ опубликован!');
       setNewReply('');

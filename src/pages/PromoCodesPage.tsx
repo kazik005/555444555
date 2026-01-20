@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { blink } from '../lib/blink';
+import { dbAdapter } from '@/db';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -24,7 +24,7 @@ export const PromoCodesPage = () => {
   useEffect(() => {
     const fetchPromos = async () => {
       try {
-        const db = blink.db as any;
+        const db = dbAdapter as any;
         const data = await db.promoCodes.list();
         setPromos(data as PromoCode[]);
       } catch (error) {
