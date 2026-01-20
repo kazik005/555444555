@@ -106,12 +106,17 @@ export const Navbar = () => {
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center gap-8">
             <Link to="/" className="flex items-center gap-2 group shrink-0">
-              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-lg shadow-lg transition-transform group-hover:scale-105">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary via-primary/80 to-accent flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-primary/20 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:shadow-primary/40">
                 M
               </div>
-              <span className="text-lg font-bold tracking-tight bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent hidden sm:block">
-                M-etod Hub
-              </span>
+              <div className="flex flex-col">
+                <span className="text-xl font-black tracking-tight bg-gradient-to-r from-primary via-primary to-accent bg-clip-text text-transparent hidden sm:block leading-none">
+                  M-etod Hub
+                </span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60 hidden sm:block leading-none mt-1">
+                  Finance portal
+                </span>
+              </div>
             </Link>
 
             {/* Desktop Nav */}
