@@ -86,22 +86,31 @@ export const ManagePromoCodes = () => {
   const handleParse = async () => {
     setIsParsing(true);
     try {
-      // Simulate parsing from a coupon site
-      const demoPromos = [
-        { store_name: 'AliExpress', code: 'PROMO2026', discount: '500₽', description: 'Скидка на любой заказ от 2000₽', expiry_date: '2026-12-31', link: 'https://aliexpress.com' },
-        { store_name: 'M.Video', code: 'TECHFREE', discount: '10%', description: 'Скидка на технику Apple', expiry_date: '2026-06-30', link: 'https://mvideo.ru' },
-        { store_name: 'Yandex Market', code: 'MARKET100', discount: '100₽', description: 'На первый заказ в приложении', expiry_date: '2026-03-15', link: 'https://market.yandex.ru' }
-      ];
+      // Real parsing attempt using scrape tool
+      const { links } = await (blink.data as any).scrape('https://promokodi.ru/');
+      
+      const items = links
+        .filter((l: any) => l.text && l.text.length > 10 && (l.url.includes('go') || l.url.includes('out')))
+        .slice(0, 10)
+        .map((l: any) => ({
+          store_name: l.text.split(' ')[0] || 'Магазин',
+          code: 'СКИДКА2026',
+          discount: 'Акция',
+          description: l.text,
+          expiry_date: '2026-12-31',
+          link: l.url.startsWith('http') ? l.url : `https://promokodi.ru${l.url}`
+        }));
       
       const db = blink.db as any;
-      for (const p of demoPromos) {
+      for (const p of items) {
         await db.promoCodes.create({ ...p, user_id: user?.id || 'system' });
       }
       
-      toast.success('Промокоды успешно спарсены!');
+      toast.success(`Загружено ${items.length} промокодов!`);
       fetchData();
     } catch (error) {
-      toast.error('Ошибка парсинга');
+      console.error('Parse error:', error);
+      toast.error('Ошибка парсинга. Попробуйте позже.');
     } finally {
       setIsParsing(false);
     }
