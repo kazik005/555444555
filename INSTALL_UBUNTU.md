@@ -142,13 +142,69 @@ sudo systemctl restart nginx
 ```
 
 ## 7. Установка SSL (HTTPS)
-Используйте Certbot для получения бесплатного сертификата Let's Encrypt:
 
+### Вариант А: Бесплатный сертификат через Certbot (Рекомендуется)
+Используйте Certbot для получения бесплатного сертификата Let's Encrypt:
 ```bash
 sudo apt install -y certbot python3-certbot-nginx
 sudo certbot --nginx -d m-etod.ru -d www.m-etod.ru
 ```
-Certbot автоматически обновит конфиг Nginx для работы через HTTPS.
+
+### Вариант Б: Установка собственного (купленного) SSL сертификата
+Если у вас есть свои файлы сертификата (`.crt` или `.pem`) и приватный ключ (`.key`), выполните следующие шаги:
+
+1. **Загрузите файлы на сервер** (например, в `/etc/nginx/ssl/`):
+```bash
+sudo mkdir -p /etc/nginx/ssl
+# Скопируйте туда ваши файлы m-etod.crt и m-etod.key
+```
+
+2. **Отредактируйте конфигурацию Nginx**:
+```bash
+sudo nano /etc/nginx/sites-available/m-etod.ru
+```
+
+3. **Замените блок `listen 80` на конфигурацию для 443 порта**:
+```nginx
+server {
+    listen 80;
+    server_name m-etod.ru www.m-etod.ru;
+    return 301 https://$server_name$request_uri; # Перенаправление на HTTPS
+}
+
+server {
+    listen 443 ssl;
+    server_name m-etod.ru www.m-etod.ru;
+
+    ssl_certificate /etc/nginx/ssl/m-etod.crt; # Путь к сертификату
+    ssl_certificate_key /etc/nginx/ssl/m-etod.key; # Путь к ключу
+
+    # Оптимизация SSL
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+
+    location /api {
+        proxy_pass http://localhost:5001;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    location / {
+        root /var/www/m-etod/dist;
+        index index.html;
+        try_files $uri $uri/ /index.html;
+    }
+}
+```
+
+4. **Проверьте и перезапустите Nginx**:
+```bash
+sudo nginx -t
+sudo systemctl restart nginx
+```
 
 ## 8. Проверка работы
 1. Перейдите на `https://m-etod.ru`.
