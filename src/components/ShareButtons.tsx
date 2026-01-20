@@ -47,8 +47,8 @@ export const ShareButtons: React.FC<ShareButtonsProps> = ({
         shareUrl = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`;
         break;
       case 'max':
-        // Messenger Max (generic sharing intent or specific link if known, using generic for max)
-        shareUrl = `https://max.me/share?url=${encodedUrl}&text=${encodedTitle}`;
+        // Messenger Max
+        shareUrl = `https://max.ru/share?url=${encodedUrl}&text=${encodedTitle}`;
         break;
       case 'imo':
         // IMO doesn't have a direct public web share URL like Telegram, 
