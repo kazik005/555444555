@@ -52,11 +52,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })
     });
-    if (!res.ok) {
-      const error = await res.json();
-      throw new Error(error.error || 'Ошибка входа');
+    
+    let data;
+    const text = await res.text();
+    try {
+      data = text ? JSON.parse(text) : {};
+    } catch (e) {
+      throw new Error('Ошибка сервера: некорректный ответ');
     }
-    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || 'Ошибка входа');
+    }
+    
     setUser(data.user);
     localStorage.setItem('auth_token', data.token);
   };
