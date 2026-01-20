@@ -12,7 +12,8 @@ import {
   Sparkles,
   Handshake,
   Ticket,
-  Coins
+  Coins,
+  Settings
 } from 'lucide-react';
 import { AdminDashboard } from './admin/AdminDashboard';
 import { ManageCategories } from './admin/ManageCategories';

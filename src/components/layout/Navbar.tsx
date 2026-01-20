@@ -22,6 +22,7 @@ import {
   Wallet,
   Link as LinkIcon
 } from 'lucide-react';
+import { blink } from '../../lib/blink';
 import { cn } from '../../lib/utils';
 
 export const Navbar = () => {
