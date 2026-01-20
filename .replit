@@ -42,5 +42,5 @@ VITE_BLINK_PROJECT_ID = "metod-finance-hub-vb5rh5y0"
 
 [deployment]
 deploymentTarget = "autoscale"
-run = ["npm", "run", "preview", "--", "--host", "0.0.0.0", "--port", "5000"]
+run = ["npm", "run", "preview"]
 build = ["npm", "run", "build"]
