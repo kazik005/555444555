@@ -189,7 +189,12 @@ export const ManageCategories = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="offer">Офферы</SelectItem>
-                    <SelectItem value="article">Статьи</SelectItem>
+                    <SelectItem value="news">Новости</SelectItem>
+                    <SelectItem value="crypto">Крипто</SelectItem>
+                    <SelectItem value="promo">Промокоды</SelectItem>
+                    <SelectItem value="affiliate">Партнерки</SelectItem>
+                    <SelectItem value="business">Бизнес идеи</SelectItem>
+                    <SelectItem value="article">Статьи (Блог)</SelectItem>
                     <SelectItem value="forum">Форум</SelectItem>
                   </SelectContent>
                 </Select>

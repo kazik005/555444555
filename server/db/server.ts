@@ -62,7 +62,13 @@ const safeQuery = async (table: string, method: string, ...args: any[]) => {
     }
     
     if (method === 'insert') {
-      return await db.insert(tableObj).values(args[0]).returning();
+      try {
+        const result = await db.insert(tableObj).values(args[0]).returning();
+        return result[0];
+      } catch (err) {
+        console.error(`Insert error on ${table}:`, err);
+        throw err;
+      }
     }
     if (method === 'update') {
       return await db.update(tableObj).set(args[1]).where(eq(tableObj.id, args[0])).returning();
