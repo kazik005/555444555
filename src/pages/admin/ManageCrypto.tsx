@@ -40,7 +40,8 @@ import {
   Globe, 
   RefreshCcw, 
   Save,
-  ExternalLink
+  ExternalLink,
+  Sparkles
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
@@ -104,7 +105,57 @@ export const ManageCrypto = () => {
   const [customUrl, setCustomUrl] = useState('');
   const [parsingUrl, setParsingUrl] = useState(false);
   const [parsingCrypto, setParsingCrypto] = useState(false);
-  const [rewriting, setRewriting] = useState<string | null>(null);
+  const [isParserEditDialogOpen, setIsParserEditDialogOpen] = useState(false);
+  const [parserEditingIndex, setParserEditingIndex] = useState<number | null>(null);
+  const [parserEditData, setParserEditData] = useState({
+    title: '',
+    content: ''
+  });
+
+  const handleOpenParserEdit = (index: number) => {
+    const item = parsedItems[index];
+    setParserEditingIndex(index);
+    setParserEditData({
+      title: item.title,
+      content: item.rewrittenContent || item.content || ''
+    });
+    setIsParserEditDialogOpen(true);
+  };
+
+  const handleSaveParserEdit = () => {
+    if (parserEditingIndex === null) return;
+    const updated = [...parsedItems];
+    updated[parserEditingIndex] = {
+      ...updated[parserEditingIndex],
+      title: parserEditData.title,
+      rewrittenContent: parserEditData.content
+    };
+    setParsedItems(updated);
+    setIsParserEditDialogOpen(false);
+    toast.success('Изменения сохранены');
+  };
+
+  const handleAiRewriteInEdit = async () => {
+    if (!parserEditData.content) {
+      toast.error('Нет контента для рерайта');
+      return;
+    }
+    setRewriting('editing');
+    try {
+      const { text } = await (blink.ai as any).generateText({
+        messages: [
+          { role: 'system', content: 'Ты крипто-редактор. Перепиши новость уникально на русском.' },
+          { role: 'user', content: `Перепиши следующую новость:\n\n${parserEditData.content.slice(0, 4000)}` }
+        ],
+      });
+      setParserEditData(prev => ({ ...prev, content: text }));
+      toast.success('AI рерайт завершен');
+    } catch (error) {
+      toast.error('Ошибка AI');
+    } finally {
+      setRewriting(null);
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -406,6 +457,14 @@ export const ManageCrypto = () => {
               <h3 className="font-bold">{item.title}</h3>
               {item.rewrittenContent && <div className="text-sm text-muted-foreground bg-muted p-3 rounded">{item.rewrittenContent}</div>}
               <div className="flex gap-2">
+                <Button 
+                  variant="outline" 
+                  className="flex-1 gap-2" 
+                  onClick={() => handleOpenParserEdit(i)}
+                >
+                  <Pencil className="w-4 h-4" />
+                  Редактировать
+                </Button>
                 <Button variant="secondary" className="flex-1" onClick={() => rewriteItem(i)} disabled={rewriting === item.url}>AI Рерайт</Button>
                 <Button className="flex-1" onClick={() => saveAsNews(i)} disabled={!item.rewrittenContent}>Опубликовать</Button>
               </div>
@@ -413,6 +472,47 @@ export const ManageCrypto = () => {
           ))}
         </TabsContent>
       </Tabs>
+
+      <Dialog open={isParserEditDialogOpen} onOpenChange={setIsParserEditDialogOpen}>
+        <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Редактирование спарсенной новости</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Заголовок</label>
+              <Input 
+                value={parserEditData.title} 
+                onChange={(e) => setParserEditData({...parserEditData, title: e.target.value})} 
+              />
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium">Контент</label>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="gap-1 text-primary"
+                  onClick={handleAiRewriteInEdit}
+                  disabled={!!rewriting}
+                >
+                  {rewriting === 'editing' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                  AI Улучшить
+                </Button>
+              </div>
+              <Textarea 
+                className="min-h-[400px]" 
+                value={parserEditData.content} 
+                onChange={(e) => setParserEditData({...parserEditData, content: e.target.value})} 
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsParserEditDialogOpen(false)}>Отмена</Button>
+            <Button onClick={handleSaveParserEdit}>Сохранить изменения</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
