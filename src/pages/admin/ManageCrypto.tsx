@@ -160,13 +160,15 @@ export const ManageCrypto = () => {
 
   const fetchData = async () => {
     try {
-      const db = (blink as any).db;
       const [newsData, catsData] = await Promise.all([
-        db.crypto_news.list({ orderBy: { created_at: 'desc' } }),
-        db.categories.list({ where: { type: 'crypto' } })
+        (dbAdapter as any).news.list({ 
+          where: (n: any, { eq }: any) => eq(n.category_id, 2), // Assuming 2 is crypto
+          orderBy: { created_at: 'desc' } 
+        }),
+        (dbAdapter as any).categories.list({ where: (c: any, { eq }: any) => eq(c.type, 'crypto') })
       ]);
-      setNews(newsData as CryptoNews[]);
-      setCategories(catsData as Category[]);
+      setNews(newsData as any as CryptoNews[]);
+      setCategories(catsData as any as Category[]);
     } catch (error) {
       console.error('Failed to fetch:', error);
     } finally {

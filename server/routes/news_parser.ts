@@ -17,7 +17,10 @@ const FEEDS = {
   finance: [
     'https://www.vedomosti.ru/rss/news',
     'https://rg.ru/xml/rss/index.xml',
-    'https://www.kommersant.ru/RSS/news.xml'
+    'https://www.kommersant.ru/RSS/news.xml',
+    'https://m.lenta.ru/rss/news',
+    'https://tass.ru/rss/vost.xml',
+    'https://www.rbc.ru/rss/rbc.rss'
   ],
   crypto: [
     'https://bits.media/rss/',
