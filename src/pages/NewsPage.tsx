@@ -81,15 +81,11 @@ export const NewsPage = () => {
     const fetchData = async () => {
       try {
         const [newsData, catsData] = await Promise.all([
-          dbAdapter.news.list({
-            where: (n: any, { eq }: any) => eq(n.status, 'published'),
-            orderBy: { created_at: 'desc' },
-            limit: 50
-          }).catch(() => []),
-          dbAdapter.categories.list({ where: (c: any, { eq }: any) => eq(c.type, 'news') }).catch(() => [])
+          dbAdapter.news.list(selectedCategory !== 'all' ? { category_id: selectedCategory } : {}).catch(() => []),
+          dbAdapter.categories.list().catch(() => [])
         ]);
         setNews(newsData as any as News[]);
-        setCategories(catsData as any as Category[]);
+        setCategories((catsData as any as Category[]).filter(c => (c as any).type === 'news'));
       } catch (error) {
         console.error('Failed to fetch news:', error);
       } finally {

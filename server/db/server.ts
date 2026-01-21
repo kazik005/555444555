@@ -13,7 +13,7 @@ const pool = new pg.Pool({
   user: process.env.PGUSER || 'runner',
   password: process.env.PGPASSWORD || '',
   database: process.env.PGDATABASE || 'replit',
-  ssl: process.env.PGHOST ? { rejectUnauthorized: false } : false
+  ssl: false
 });
 
 export const db = drizzle(pool, { schema });
@@ -30,18 +30,29 @@ const safeQuery = async (table: string, method: string, ...args: any[]) => {
         // Auto-seed categories if empty and we are querying categories
         if (table === 'categories' && (!result || result.length === 0)) {
           const seedCategories = [
-            { name: 'Новости', slug: 'news', type: 'article', description: 'Последние новости' },
-            { name: 'Крипто', slug: 'crypto', type: 'article', description: 'Криптовалюты' },
-            { name: 'Бизнес идеи', slug: 'business', type: 'article', description: 'Идеи для бизнеса' }
+            { name: 'Финансы', slug: 'finance', type: 'news', description: 'Финансовые новости' },
+            { name: 'Крипто', slug: 'crypto', type: 'news', description: 'Криптовалюты' },
+            { name: 'Бизнес', slug: 'business', type: 'news', description: 'Бизнес и инвестиции' }
           ];
           for (const cat of seedCategories) {
             await db.insert(tableObj).values(cat).onConflictDoNothing();
           }
+          
+          // Seed initial rates if empty
+          const ratesTable = (schema as any).rates;
+          const initialRates = [
+            { currency: 'USD', rate: '1.00', symbol: '$' },
+            { currency: 'EUR', rate: '0.92', symbol: '€' },
+            { currency: 'RUB', rate: '90.00', symbol: '₽' }
+          ];
+          for (const rate of initialRates) {
+            await db.insert(ratesTable).values(rate).onConflictDoNothing();
+          }
+
           return await (db.query as any)[table].findMany(...args);
         }
         return result || [];
       } catch (err: any) {
-        // If it's a connection error, try to use replit native if not already
         console.error(`FindMany error on ${table}:`, err);
         return [];
       }

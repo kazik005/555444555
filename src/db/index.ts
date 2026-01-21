@@ -31,7 +31,10 @@ export const dbAdapter = {
     delete: (id: number) => fetchApi(`/articles/${id}`, { method: 'DELETE' }),
   },
   news: {
-    list: (params?: any) => fetchApi('/news'),
+    list: (params?: any) => {
+      const query = params?.category_id ? `?category_id=${params.category_id}` : '';
+      return fetchApi(`/news${query}`);
+    },
     get: (id: number) => fetchApi(`/news/${id}`),
     create: (data: any) => fetchApi('/news', { method: 'POST', body: JSON.stringify(data) }),
     update: (id: number, data: any) => fetchApi(`/news/${id}`, { method: 'PUT', body: JSON.stringify(data) }),

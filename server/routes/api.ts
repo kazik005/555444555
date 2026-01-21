@@ -25,7 +25,17 @@ router.post('/articles', handleRequest((req) => dbAdapter.articles.create(req.bo
 router.put('/articles/:id', handleRequest((req) => dbAdapter.articles.update(Number(req.params.id), req.body)));
 router.delete('/articles/:id', handleRequest((req) => dbAdapter.articles.delete(Number(req.params.id))));
 
-router.get('/news', handleRequest(() => dbAdapter.news.list({})));
+router.get('/news', handleRequest((req) => {
+  const { category_id } = req.query;
+  const params: any = {
+    orderBy: { created_at: 'desc' },
+    limit: 50
+  };
+  if (category_id) {
+    params.where = (n: any, { eq }: any) => eq(n.category_id, category_id);
+  }
+  return dbAdapter.news.list(params);
+}));
 router.get('/news/:id', handleRequest((req) => dbAdapter.news.get(Number(req.params.id))));
 router.post('/news', handleRequest((req) => dbAdapter.news.create(req.body)));
 router.put('/news/:id', handleRequest((req) => dbAdapter.news.update(Number(req.params.id), req.body)));
