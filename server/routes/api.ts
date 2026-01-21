@@ -28,11 +28,10 @@ router.delete('/articles/:id', handleRequest((req) => dbAdapter.articles.delete(
 router.get('/news', handleRequest((req) => {
   const { category_id } = req.query;
   const params: any = {
-    orderBy: { created_at: 'desc' },
-    limit: 50
+    orderBy: { created_at: 'desc' }
   };
   if (category_id) {
-    params.where = (n: any, { eq }: any) => eq(n.category_id, category_id);
+    params.where = (n: any, { eq }: any) => eq(n.category_id, Number(category_id));
   }
   return dbAdapter.news.list(params);
 }));

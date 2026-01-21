@@ -32,7 +32,9 @@ export const dbAdapter = {
   },
   news: {
     list: (params?: any) => {
-      const query = params?.category_id ? `?category_id=${params.category_id}` : '';
+      const searchParams = new URLSearchParams();
+      if (params?.category_id) searchParams.append('category_id', params.category_id);
+      const query = searchParams.toString() ? `?${searchParams.toString()}` : '';
       return fetchApi(`/news${query}`);
     },
     get: (id: number) => fetchApi(`/news/${id}`),

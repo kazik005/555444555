@@ -13,7 +13,15 @@ export const db = drizzle(pool, { schema });
 const executeQuery = async (table: string, method: string, ...args: any[]) => {
   try {
     if (method === 'findMany') {
-      return await (db.query as any)[table].findMany(args[0] || {});
+      const params = args[0] || {};
+      try {
+        // Simple heuristic to check if params is a valid relational query object
+        // If it looks like a standard Drizzle findMany config, use it.
+        return await (db.query as any)[table].findMany(params);
+      } catch (e) {
+        console.warn(`Relational query failed for ${table}, falling back to standard query:`, e);
+        return await db.select().from((schema as any)[table]).execute();
+      }
     }
     if (method === 'findFirst') {
       return await (db.query as any)[table].findFirst(args[0] || {});

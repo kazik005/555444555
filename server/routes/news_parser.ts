@@ -121,13 +121,13 @@ router.post('/sync', async (req, res) => {
   try {
     for (const url of urls) {
       try {
-        const response = await axios.get(url, { timeout: 5000 });
+        const response = await axios.get(url, { timeout: 10000 });
         const jsonObj = parser.parse(response.data);
         const channel = jsonObj.rss?.channel || jsonObj.feed;
         const items = channel?.item || channel?.entry || [];
         const feedItems = Array.isArray(items) ? items : [items];
 
-        for (const item of feedItems.slice(0, 5)) {
+        for (const item of feedItems.slice(0, 10)) {
           const link = typeof item.link === 'string' ? item.link : item.link?.href || '';
           if (!link) continue;
           
@@ -137,7 +137,7 @@ router.post('/sync', async (req, res) => {
             original_content: full.content || item.description || '',
             image_url: full.imageUrl || '',
             source_url: link,
-            category_id: type === 'crypto' ? 'crypto' : 'finance'
+            category_id: type === 'crypto' ? 2 : 1 // Mapping to DB IDs
           });
         }
       } catch (err) {

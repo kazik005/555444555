@@ -78,9 +78,11 @@ interface ParsedNews {
   rewrittenContent?: string;
 }
 
+import { dbAdapter } from '../../db';
+
 export const ManageCrypto = () => {
   const { user } = useAuth();
-  const [news, setNews] = useState<CryptoNews[]>([]);
+  const [newsItems, setNewsItems] = useState<CryptoNews[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [rewriting, setRewriting] = useState<string | null>(null);
@@ -167,7 +169,7 @@ export const ManageCrypto = () => {
         }),
         (dbAdapter as any).categories.list({ where: (c: any, { eq }: any) => eq(c.type, 'crypto') })
       ]);
-      setNews(newsData as any as CryptoNews[]);
+      setNewsItems(newsData as any as CryptoNews[]);
       setCategories(catsData as any as Category[]);
     } catch (error) {
       console.error('Failed to fetch:', error);
@@ -354,7 +356,7 @@ export const ManageCrypto = () => {
     const item = parsedItems[index];
     if (!item.rewrittenContent) return toast.error('Сначала рерайт');
     try {
-      await (dbAdapter as any).news.create({
+      await dbAdapter.news.create({
         title: item.title,
         slug: slugify(item.title) + '-' + Date.now().toString().slice(-4),
         content: item.rewrittenContent,
@@ -440,7 +442,7 @@ export const ManageCrypto = () => {
               <TableHeader><TableRow><TableHead>Заголовок</TableHead><TableHead>Дата</TableHead><TableHead className="text-right">Действия</TableHead></TableRow></TableHeader>
               <TableBody>
                 {loading ? <TableRow><TableCell colSpan={3} className="text-center py-8">Загрузка...</TableCell></TableRow> : 
-                  news.map(item => (
+                  newsItems.map(item => (
                     <TableRow key={item.id}>
                       <TableCell className="font-medium">{item.title}</TableCell>
                       <TableCell className="text-right">
