@@ -1,8 +1,8 @@
 import { createClient } from '@blinkdotnew/sdk';
 
 // Используем значения по умолчанию, если переменные окружения не заданы
-const projectId = (import.meta as any).env.VITE_BLINK_PROJECT_ID || 'metod-finance-hub-vb5rh5y0';
-const publishableKey = (import.meta as any).env.VITE_BLINK_PUBLISHABLE_KEY || 'blnk_pk_YBYvM7bNi_9CJELLDOGcFHXWK5HIAvm_';
+const projectId = import.meta.env.VITE_BLINK_PROJECT_ID || 'metod-finance-hub-vb5rh5y0';
+const publishableKey = import.meta.env.VITE_BLINK_PUBLISHABLE_KEY || 'blnk_pk_YBYvM7bNi_9CJELLDOGcFHXWK5HIAvm_';
 
 export const blink = createClient({
   projectId,
@@ -16,5 +16,5 @@ export const blink = createClient({
   }
 });
 
-// Helper for easier database access through dbAdapter
+// Helper for easier database access
 export const db = (blink as any).db;
