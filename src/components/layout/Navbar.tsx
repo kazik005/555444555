@@ -120,49 +120,49 @@ export const Navbar = () => {
             </Link>
 
             {/* Desktop Nav */}
-            <div className="hidden lg:flex items-center gap-0.5 py-2">
+            <div className="hidden lg:flex items-center gap-1 py-2">
               {allItems.map((item) => (
                 <Link
                   key={item.href}
                   to={item.href}
                   className={cn(
-                    "text-[12px] font-semibold transition-all hover:text-primary flex items-center gap-1 px-2 py-1.5 rounded-lg whitespace-nowrap",
+                    "text-[13px] xl:text-[14px] font-semibold transition-all hover:text-primary flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-lg whitespace-nowrap",
                     location.pathname === item.href ? "text-primary bg-primary/10 shadow-sm" : "text-muted-foreground hover:bg-muted/50"
                   )}
                 >
-                  <item.icon className="w-3 h-3" />
+                  <item.icon className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
                   {item.name}
                 </Link>
               ))}
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             {isAdmin && (
               <Link to="/admin" className="hidden sm:block">
-                <Button variant="ghost" size="sm" className="gap-1 h-8 px-2 text-xs">
-                  <Settings className="w-3.5 h-3.5 text-primary" />
+                <Button variant="ghost" size="sm" className="gap-2 h-9 px-3 text-sm">
+                  <Settings className="w-4 h-4 text-primary" />
                   Админ
                 </Button>
               </Link>
             )}
 
             {user ? (
-              <div className="flex items-center gap-1.5">
-                <Button variant="outline" size="sm" onClick={() => logout()} className="gap-1 h-8 px-2 text-xs">
-                  <LogOut className="w-3.5 h-3.5" />
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" onClick={() => logout()} className="gap-2 h-9 px-3 text-sm">
+                  <LogOut className="w-4 h-4" />
                   <span className="hidden sm:inline">Выйти</span>
                 </Button>
               </div>
             ) : (
-              <div className="hidden sm:flex items-center gap-1.5">
+              <div className="hidden sm:flex items-center gap-2">
                 <Link to="/login">
-                  <Button variant="ghost" size="sm" className="h-8 px-2 text-xs">
+                  <Button variant="ghost" size="sm" className="h-9 px-3 text-sm">
                     Войти
                   </Button>
                 </Link>
                 <Link to="/register">
-                  <Button size="sm" className="h-8 px-3 bg-primary shadow-sm hover:shadow-md transition-all text-xs">
+                  <Button size="sm" className="h-9 px-4 bg-primary shadow-sm hover:shadow-md transition-all text-sm">
                     Регистрация
                   </Button>
                 </Link>
