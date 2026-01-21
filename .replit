@@ -1,4 +1,4 @@
-modules = ["nodejs-20", "web"]
+modules = ["nodejs-20", "web", "postgresql-16"]
 [nix]
 channel = "stable-25_05"
 packages = ["unzip"]
@@ -35,11 +35,21 @@ outputType = "webview"
 localPort = 5000
 externalPort = 80
 
+[[ports]]
+localPort = 5001
+externalPort = 3001
+
 [userenv]
 
 [userenv.shared]
 VITE_BLINK_PUBLISHABLE_KEY = "blnk_pk_YBYvM7bNi_9CJELLDOGcFHXWK5HIAvm_"
 VITE_BLINK_PROJECT_ID = "metod-finance-hub-vb5rh5y0"
+
+[userenv.production]
+DATABASE_URL = "postgresql://metoduser:05KaziK05)@localhost:5432/metodb"
+
+[userenv.development]
+DATABASE_URL = "postgresql://metoduser:05KaziK05)@localhost:5432/metodb"
 
 [deployment]
 deploymentTarget = "static"
