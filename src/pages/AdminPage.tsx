@@ -13,12 +13,14 @@ import {
   Handshake,
   Ticket,
   Coins,
-  Settings
+  Settings,
+  Lightbulb
 } from 'lucide-react';
 import { AdminDashboard } from './admin/AdminDashboard';
 import { ManageCategories } from './admin/ManageCategories';
 import { ManageOffers } from './admin/ManageOffers';
 import { ManageArticles } from './admin/ManageArticles';
+import { ManageBusinessIdeas } from './admin/ManageBusinessIdeas';
 import { ManageNews } from './admin/ManageNews';
 import { ManageAIContent } from './admin/ManageAIContent';
 import { ManageAffiliates } from './admin/ManageAffiliates';
@@ -37,6 +39,7 @@ export const AdminPage = () => {
     { name: 'Категории', href: '/admin/categories', icon: FolderTree },
     { name: 'Офферы', href: '/admin/offers', icon: CreditCard },
     { name: 'Статьи', href: '/admin/articles', icon: FileText },
+    { name: 'Бизнес идеи', href: '/admin/business-ideas', icon: Lightbulb },
     { name: 'Новости', href: '/admin/news', icon: Newspaper },
     { name: 'AI Генерация', href: '/admin/ai', icon: Sparkles },
     { name: 'Форум', href: '/admin/forum', icon: MessageSquare },
@@ -88,6 +91,7 @@ export const AdminPage = () => {
           <Route path="/categories" element={<ManageCategories />} />
           <Route path="/offers" element={<ManageOffers />} />
           <Route path="/articles" element={<ManageArticles />} />
+          <Route path="/business-ideas" element={<ManageBusinessIdeas />} />
           <Route path="/news" element={<ManageNews />} />
           <Route path="/forum" element={<ManageForum />} />
           <Route path="/rates" element={<ManageRates />} />

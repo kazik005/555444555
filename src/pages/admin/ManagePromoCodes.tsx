@@ -19,7 +19,7 @@ import {
   DialogTrigger,
   DialogFooter
 } from '../../components/ui/dialog';
-import { Ticket, Plus, Pencil, Trash2, Download, Search, Link as LinkIcon } from 'lucide-react';
+import { Ticket, Plus, Pencil, Trash2, Download, Search, Link as LinkIcon, Edit3 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -167,12 +167,61 @@ export const ManagePromoCodes = () => {
     setFormData({ store_name: '', code: '', discount: '', description: '', expiry_date: '', link: '' });
   };
 
+  const addSource = () => {
+    if (!newSource.trim()) return;
+    if (sources.includes(newSource)) return;
+    setSources([...sources, newSource]);
+    setNewSource('');
+  };
+
+  const removeSource = (url: string) => {
+    setSources(sources.filter(s => s !== url));
+  };
+
+  const handleEdit = (p: PromoCode) => {
+    setEditingId(p.id);
+    setFormData({
+      store_name: p.store_name,
+      code: p.code,
+      discount: p.discount,
+      description: p.description,
+      expiry_date: p.expiry_date,
+      link: p.link
+    });
+    setIsDialogOpen(true);
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Ticket className="w-8 h-8 text-primary" />
-          <h1 className="text-2xl font-bold">Управление промокодами</h1>
+          <Dialog open={isDialogOpen} onOpenChange={(open) => {
+            setIsDialogOpen(open);
+            if (!open) resetForm();
+          }}>
+            <DialogTrigger asChild>
+              <Button className="gap-2">
+                <Plus className="w-4 h-4" />
+                Добавить
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{editingId ? 'Редактировать' : 'Добавить'} промокод</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <Input placeholder="Магазин" value={formData.store_name} onChange={e => setFormData({...formData, store_name: e.target.value})} />
+                <Input placeholder="Код" value={formData.code} onChange={e => setFormData({...formData, code: e.target.value})} />
+                <Input placeholder="Скидка" value={formData.discount} onChange={e => setFormData({...formData, discount: e.target.value})} />
+                <Input placeholder="Дата истечения" type="date" value={formData.expiry_date} onChange={e => setFormData({...formData, expiry_date: e.target.value})} />
+                <Input placeholder="Ссылка" value={formData.link} onChange={e => setFormData({...formData, link: e.target.value})} />
+                <Textarea placeholder="Описание" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
+              </div>
+              <DialogFooter>
+                <Button onClick={handleSubmit}>Сохранить</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
         
       <div className="bg-muted/10 p-6 rounded-2xl border space-y-4">

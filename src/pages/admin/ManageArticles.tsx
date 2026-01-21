@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { dbAdapter } from '../../db';
+import { blink } from '../../lib/blink';
+import { slugify } from '../../utils/slugify';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
+import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card';
 import { 
   Table, 
   TableBody, 
@@ -26,13 +29,12 @@ import {
   SelectTrigger, 
   SelectValue 
 } from '../../components/ui/select';
-import { Plus, Pencil, Trash2, FileText, Eye } from 'lucide-react';
+import { Plus, Pencil, Trash2, FileText, Eye, Wand2, Loader2, RefreshCcw, Globe } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { format, isValid } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { integrateIndexNow } from '../../lib/seo';
-import { slugify } from '../../utils/slugify';
 
 interface Article {
   id: string;
@@ -59,7 +61,101 @@ export const ManageArticles = () => {
   
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [isParserOpen, setIsParserOpen] = useState(false);
+  const [parsedItems, setParsedItems] = useState<any[]>([]);
+  const [customUrl, setCustomUrl] = useState('');
+  const [parsing, setParsing] = useState(false);
+  const [rewriting, setRewriting] = useState<string | null>(null);
+
+  const parseFromUrl = async () => {
+    if (!customUrl.trim()) return toast.error('URL');
+    setParsing(true);
+    try {
+      const { markdown, metadata } = await (blink.data as any).scrape(customUrl);
+      setParsedItems(prev => [{
+        title: metadata?.title || 'Untitled',
+        url: customUrl,
+        content: markdown.slice(0, 5000)
+      }, ...prev]);
+      setCustomUrl('');
+      toast.success('Parsed');
+    } catch (error) {
+      toast.error('Error');
+    } finally {
+      setParsing(false);
+    }
+  };
+
+  const rewriteItem = async (index: number) => {
+    const item = parsedItems[index];
+    setRewriting(item.url);
+    try {
+      setRewriting(item.url);
+      const { text } = await (blink.ai as any).generateText({
+        messages: [
+          { role: 'system', content: 'You are a professional financial editor. Rewrite this article in Russian, uniquely, keeping all facts.' },
+          { role: 'user', content: item.content }
+        ],
+      });
+      const lines = text.split('\n');
+      const updated = [...parsedItems];
+      updated[index] = {
+        ...item,
+        title: lines[0].replace(/^#+\s*/, '').trim() || item.title,
+        rewrittenContent: lines.slice(1).join('\n').trim()
+      };
+      setParsedItems(updated);
+      toast.success('AI Rewrite ready');
+    } catch (error) {
+      toast.error('AI Error');
+    } finally {
+      setRewriting(null);
+    }
+  };
+
+  const saveAsArticle = async (index: number) => {
+    const item = parsedItems[index];
+    if (!item.rewrittenContent) return toast.error('Rewrite first');
+    try {
+      await dbAdapter.articles.create({
+        title: item.title,
+        slug: slugify(item.title) + '-' + Date.now().toString().slice(-4),
+        content: item.rewrittenContent,
+        categoryId: categories[0]?.id ? Number(categories[0].id) : 1,
+        status: 'published'
+      });
+      toast.success('Published');
+      setParsedItems(prev => prev.filter((_, i) => i !== index));
+      fetchData();
+    } catch (error) {
+      toast.error('Save Error');
+    }
+  };
+
   const [formData, setFormData] = useState({
+    title: '',
+    slug: '',
+    category_id: '',
+    content: '',
+    image_url: '',
+    status: 'published'
+  });
+
+  const handleAiImprove = async () => {
+    if (!formData.content) return toast.error('Empty content');
+    setRewriting('improving');
+    try {
+      const { text } = await (blink.ai as any).generateText({
+        messages: [
+          { role: 'system', content: 'You are a professional financial editor. Improve this article content in Russian. Return the improved text.' },
+          { role: 'user', content: formData.content }
+        ],
+      });
+      setFormData({ ...formData, content: text });
+      toast.success('AI Improved');
+    } catch (e) { toast.error('AI Error'); }
+    finally { setRewriting(null); }
+  };
     title: '',
     slug: '',
     category_id: '',
@@ -186,9 +282,10 @@ export const ManageArticles = () => {
         <div className="flex items-center gap-3">
           <FileText className="w-8 h-8 text-primary" />
           <h1 className="text-2xl font-bold">Управление статьями</h1>
-        </div>
-        
-        <Dialog open={isDialogOpen} onOpenChange={(open) => {
+          <Button variant="outline" onClick={() => setIsParserOpen(!isParserOpen)}>
+            {isParserOpen ? 'Список' : 'Парсер'}
+          </Button>
+          <Dialog open={isDialogOpen} onOpenChange={(open) => {
           setIsDialogOpen(open);
           if (!open) resetForm();
         }}>
@@ -282,7 +379,19 @@ export const ManageArticles = () => {
                 </div>
               </div>
               <div className="col-span-2 space-y-2">
-                <label className="text-sm font-medium">Содержание</label>
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium">Содержание</label>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="gap-2 text-primary" 
+                    onClick={handleAiImprove}
+                    disabled={rewriting === 'improving'}
+                  >
+                    {rewriting === 'improving' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Wand2 className="w-3 h-3" />}
+                    AI Улучшить
+                  </Button>
+                </div>
                 <Textarea 
                   placeholder="Текст статьи..." 
                   className="min-h-[300px]"
@@ -299,8 +408,36 @@ export const ManageArticles = () => {
         </Dialog>
       </div>
 
-      <div className="bg-muted/10 rounded-2xl border overflow-hidden">
-        <Table>
+      {isParserOpen ? (
+        <div className="space-y-6">
+          <Card>
+            <CardHeader><CardTitle>Парсинг статей</CardTitle></CardHeader>
+            <CardContent>
+              <div className="flex gap-2">
+                <Input placeholder="URL..." value={customUrl} onChange={e => setCustomUrl(e.target.value)} />
+                <Button onClick={parseFromUrl} disabled={parsing}>Спарсить</Button>
+              </div>
+            </CardContent>
+          </Card>
+          {parsedItems.map((item, i) => (
+            <Card key={i}>
+              <CardContent className="pt-6 space-y-4">
+                <h3 className="font-bold">{item.title}</h3>
+                {item.rewrittenContent && <div className="text-sm bg-muted p-3 rounded">{item.rewrittenContent.slice(0, 500)}...</div>}
+                <div className="flex gap-2">
+                  <Button variant="outline" className="gap-2" onClick={() => rewriteItem(i)} disabled={rewriting === item.url}>
+                    {rewriting === item.url ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 className="w-4 h-4" />}
+                    AI Рерайт
+                  </Button>
+                  <Button onClick={() => saveAsArticle(i)} disabled={!item.rewrittenContent}>Опубликовать</Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <div className="bg-muted/10 rounded-2xl border overflow-hidden">
+          <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Заголовок</TableHead>

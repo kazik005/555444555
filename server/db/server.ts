@@ -131,5 +131,12 @@ export const dbAdapter = {
     create: (data: any) => safeQuery('forumTopics', 'insert', data),
     update: (id: any, data: any) => safeQuery('forumTopics', 'update', id, data),
     delete: (id: any) => safeQuery('forumTopics', 'delete', id)
+  },
+  businessIdeas: {
+    list: (params: any) => safeQuery('businessIdeas', 'findMany', params),
+    get: (id: any) => safeQuery('businessIdeas', 'findFirst', { where: (b: any) => eq(b.id, id) }),
+    create: (data: any) => safeQuery('businessIdeas', 'insert', data),
+    update: (id: any, data: any) => safeQuery('businessIdeas', 'update', id, data),
+    delete: (id: any) => safeQuery('businessIdeas', 'delete', id)
   }
 };

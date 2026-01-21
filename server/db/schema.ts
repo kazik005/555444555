@@ -92,11 +92,16 @@ export const promoCodes = pgTable("promo_codes", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const forumTopics = pgTable("forum_topics", {
+export const businessIdeas = pgTable("business_ideas", {
   id: serial("id").primaryKey(),
   title: varchar("title", { length: 255 }).notNull(),
+  slug: varchar("slug", { length: 255 }).notNull().unique(),
+  content: text("content").notNull(),
+  excerpt: text("excerpt"),
+  imageUrl: varchar("image_url", { length: 500 }),
   categoryId: integer("category_id").references(() => categories.id),
-  isApproved: boolean("is_approved").default(false),
-  isPinned: boolean("is_pinned").default(false),
+  investmentAmount: varchar("investment_amount", { length: 100 }),
+  profitability: varchar("profitability", { length: 100 }),
+  status: varchar("status", { length: 50 }).default("published"),
   createdAt: timestamp("created_at").defaultNow(),
 });
