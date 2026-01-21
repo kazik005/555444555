@@ -9,7 +9,7 @@ dotenv.config();
 
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL?.includes('neon.tech') || process.env.DATABASE_URL?.includes('google') ? { rejectUnauthorized: false } : false
+  ssl: process.env.DATABASE_URL?.includes('neon.tech') || process.env.DATABASE_URL?.includes('google') || !process.env.DATABASE_URL?.includes('localhost') ? { rejectUnauthorized: false } : false
 });
 
 export const db = drizzle(pool, { schema });
