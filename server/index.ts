@@ -17,6 +17,13 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(express.json());
+
+// Add Cache-Control middleware
+app.use((req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  next();
+});
+
 app.use('/api', apiRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/news-parse', newsParserRouter);

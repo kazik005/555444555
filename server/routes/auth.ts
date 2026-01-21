@@ -16,6 +16,9 @@ router.post('/login', async (req: Request, res: Response) => {
     const user = { id: '1', email, displayName: 'User', role: email === 'greef295@yandex.ru' ? 'admin' : 'user' };
     const token = jwt.sign(user, JWT_SECRET, { expiresIn: '24h' });
     console.log('Login success:', { email, role: user.role });
+    
+    // Прямая установка заголовка для предотвращения кеширования
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.json({ user, token });
   } catch (error: any) {
     console.error('Login error:', error);
