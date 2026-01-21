@@ -143,13 +143,13 @@ export const ManageCrypto = () => {
     }
     setRewriting('editing');
     try {
-      const { text } = await (blink.ai as any).generateText({
-        messages: [
-          { role: 'system', content: 'Ты крипто-редактор. Перепиши новость уникально на русском.' },
-          { role: 'user', content: `Перепиши следующую новость:\n\n${parserEditData.content.slice(0, 4000)}` }
-        ],
+      const res = await fetch('/api/news/rewrite', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: parserEditData.title, content: parserEditData.content.slice(0, 4000) })
       });
-      setParserEditData(prev => ({ ...prev, content: text }));
+      const rewrittenData = await res.json();
+      setParserEditData(prev => ({ ...prev, content: rewrittenData.content }));
       toast.success('AI рерайт завершен');
     } catch (error) {
       toast.error('Ошибка AI');
@@ -327,18 +327,18 @@ export const ManageCrypto = () => {
     setRewriting(item.url);
     try {
       const { markdown } = await (blink.data as any).scrape(item.url);
-      const { text } = await (blink.ai as any).generateText({
-        messages: [
-          { role: 'system', content: 'Ты крипто-редактор. Перепиши новость уникально на русском.' },
-          { role: 'user', content: markdown.slice(0, 4000) }
-        ],
+      const res = await fetch('/api/news/rewrite', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: item.title, content: markdown.slice(0, 4000) })
       });
-      const lines = text.split('\n');
+      const rewrittenData = await res.json();
+      
       const updated = [...parsedItems];
       updated[index] = {
         ...item,
-        title: lines[0].replace(/^#+\s*/, '').trim() || item.title,
-        rewrittenContent: lines.slice(1).join('\n').trim()
+        title: rewrittenData.title || item.title,
+        rewrittenContent: rewrittenData.content
       };
       setParsedItems(updated);
       toast.success('Рерайт готов');
@@ -354,14 +354,18 @@ export const ManageCrypto = () => {
     const item = parsedItems[index];
     if (!item.rewrittenContent) return toast.error('Сначала рерайт');
     try {
-      await (blink.db as any).crypto_news.create({
+      await (dbAdapter as any).news.create({
         title: item.title,
         slug: slugify(item.title) + '-' + Date.now().toString().slice(-4),
         content: item.rewrittenContent,
         excerpt: item.rewrittenContent.slice(0, 200),
         source_url: item.url,
+        category_id: 2, // 2 is crypto
         status: 'published',
-        user_id: user.id
+        image_url: '',
+        is_featured: false,
+        meta_title: item.title,
+        meta_description: item.rewrittenContent.slice(0, 160)
       });
       toast.success('Опубликовано');
       setParsedItems(prev => prev.filter((_, i) => i !== index));

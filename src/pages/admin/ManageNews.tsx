@@ -149,13 +149,13 @@ export const ManageNews = () => {
     }
     setRewriting('editing');
     try {
-      const { text } = await (blink.ai as any).generateText({
-        messages: [
-          { role: 'system', content: 'Ты профессиональный финансовый редактор. Твоя задача - переписать новость уникально, сохранив все факты. Отвечай на русском языке.' },
-          { role: 'user', content: `Перепиши следующую новость:\n\n${parserEditData.content.slice(0, 4000)}` }
-        ],
+      const res = await fetch('/api/news/rewrite', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: parserEditData.title, content: parserEditData.content.slice(0, 4000) })
       });
-      setParserEditData(prev => ({ ...prev, content: text }));
+      const rewrittenData = await res.json();
+      setParserEditData(prev => ({ ...prev, content: rewrittenData.content }));
       toast.success('AI рерайт завершен');
     } catch (error) {
       toast.error('Ошибка AI');
@@ -317,23 +317,18 @@ export const ManageNews = () => {
     setRewriting(item.url);
     try {
       const { markdown } = await (blink.data as any).scrape(item.url);
-      
-      const { text } = await (blink.ai as any).generateText({
-        messages: [
-          { role: 'system', content: 'Ты профессиональный финансовый редактор. Твоя задача - переписать новость уникально, сохранив все факты. Отвечай на русском языке.' },
-          { role: 'user', content: `Перепиши следующую новость:\n\n${markdown.slice(0, 4000)}` }
-        ],
+      const res = await fetch('/api/news/rewrite', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: item.title, content: markdown.slice(0, 4000) })
       });
-
-      const lines = text.split('\n');
-      const newTitle = lines[0].replace(/^#+\s*/, '').replace(/\*+/g, '').trim();
-      const newContent = lines.slice(1).join('\n').trim();
-
+      const rewrittenData = await res.json();
+      
       const updated = [...parsedItems];
       updated[index] = {
         ...item,
-        title: newTitle || item.title,
-        rewrittenContent: newContent
+        title: rewrittenData.title || item.title,
+        rewrittenContent: rewrittenData.content
       };
       setParsedItems(updated);
       toast.success('Текст уникализирован');
