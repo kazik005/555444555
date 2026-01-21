@@ -87,6 +87,39 @@ async function fetchFullContent(url: string) {
   }
 }
 
+router.post('/rewrite', async (req, res) => {
+  const { title, content } = req.body;
+  if (!title || !content) {
+    return res.status(400).json({ error: 'Title and content are required' });
+  }
+  try {
+    const rewritten = await rewriteWithAI(title, content);
+    res.json(rewritten);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to rewrite news' });
+  }
+});
+
+router.post('/publish', async (req, res) => {
+  try {
+    const newsData = {
+      ...req.body,
+      slug: req.body.title.toLowerCase().replace(/[^a-z0-9а-я]+/g, '-').slice(0, 100),
+      excerpt: req.body.content.slice(0, 200),
+      status: 'published',
+      is_featured: 0,
+      views: 0,
+      created_at: new Date()
+    };
+
+    const result = await dbAdapter.news.create(newsData);
+    res.json({ success: true, data: result });
+  } catch (error) {
+    console.error("Publish error:", error);
+    res.status(500).json({ error: 'Failed to publish news' });
+  }
+});
+
 router.post('/sync', async (req, res) => {
   const type = req.body.type === 'crypto' ? 'crypto' : 'finance';
   const urls = FEEDS[type as keyof typeof FEEDS];
@@ -99,35 +132,21 @@ router.post('/sync', async (req, res) => {
       const items = jsonObj.rss?.channel?.item || [];
       const feedItems = Array.isArray(items) ? items : [items];
 
-      // Process top 2 news from each feed to avoid timeouts
-      for (const item of feedItems.slice(0, 2)) {
+      for (const item of feedItems.slice(0, 5)) {
         const full = await fetchFullContent(item.link);
-        if (full.content) {
-          const rewritten = await rewriteWithAI(item.title, full.content);
-          
-          const newsData = {
-            title: rewritten.title,
-            slug: rewritten.title.toLowerCase().replace(/[^a-z0-9а-я]+/g, '-').slice(0, 100),
-            content: rewritten.content,
-            excerpt: rewritten.content.slice(0, 200),
-            image_url: full.imageUrl || '',
-            source_url: item.link,
-            category_id: type === 'crypto' ? 'crypto' : 'finance',
-            status: 'published',
-            is_featured: 0,
-            views: 0,
-            created_at: new Date()
-          };
-
-          await dbAdapter.news.create(newsData);
-          results.push(newsData);
-        }
+        results.push({
+          title: item.title,
+          original_content: full.content,
+          image_url: full.imageUrl || '',
+          source_url: item.link,
+          category_id: type === 'crypto' ? 'crypto' : 'finance'
+        });
       }
     }
-    res.json({ success: true, count: results.length });
+    res.json(results);
   } catch (error) {
     console.error("Sync error:", error);
-    res.status(500).json({ error: 'Failed to sync news' });
+    res.status(500).json({ error: 'Failed to fetch news' });
   }
 });
 
