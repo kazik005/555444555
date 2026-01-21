@@ -303,14 +303,12 @@ export const ManageNewsParser = () => {
                           // We use setTimeout to ensure state is updated before calling handlePublish
                           // because handlePublish depends on editingNews state
                           setTimeout(() => {
-                            const publishBtn = document.getElementById('publish-direct-btn');
-                            if (publishBtn) publishBtn.click();
-                          }, 0);
+                            handlePublish();
+                          }, 100);
                         }}
                       >
                         Опубликовать
                       </Button>
-                      <button id="publish-direct-btn" className="hidden" onClick={handlePublish} />
                     </div>
                   </div>
                 </CardContent>
