@@ -3,9 +3,9 @@ import pg from "pg";
 import * as schema from "./schema.js";
 import { eq } from "drizzle-orm";
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL must be set");
-}
+// Load environment variables for local hosting if not set by runtime
+import dotenv from 'dotenv';
+dotenv.config();
 
 const pool = new pg.Pool(
   process.env.DATABASE_URL 
@@ -13,14 +13,22 @@ const pool = new pg.Pool(
         connectionString: process.env.DATABASE_URL,
         ssl: process.env.DATABASE_URL.includes('neon.tech') ? { rejectUnauthorized: false } : false 
       }
-    : {
+    : (process.env.PGHOST ? {
         host: process.env.PGHOST,
         port: Number(process.env.PGPORT),
         user: process.env.PGUSER,
         password: process.env.PGPASSWORD,
         database: process.env.PGDATABASE,
         ssl: process.env.PGHOST?.includes('helium') ? { rejectUnauthorized: false } : false
-      }
+      } : {
+        // Local Ubuntu configuration
+        host: process.env.DB_HOST || 'localhost',
+        port: Number(process.env.DB_PORT) || 5432,
+        user: process.env.DB_USER || 'metoduser',
+        password: process.env.DB_PASSWORD || 'your_password_here', 
+        database: process.env.DB_NAME || 'metodb',
+        ssl: false
+      })
 );
 
 export const db = drizzle(pool, { schema });
