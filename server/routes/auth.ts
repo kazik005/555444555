@@ -7,6 +7,7 @@ const JWT_SECRET = process.env.SESSION_SECRET || 'your-secret-key';
 
 router.post('/login', async (req: Request, res: Response) => {
   const { email, password } = req.body;
+  console.log('Login attempt:', { email });
   if (!email || !password) {
     return res.status(400).json({ error: 'Email и пароль обязательны' });
   }
@@ -14,6 +15,7 @@ router.post('/login', async (req: Request, res: Response) => {
     // В реальном приложении здесь должна быть проверка хеша пароля
     const user = { id: '1', email, displayName: 'User', role: email === 'greef295@yandex.ru' ? 'admin' : 'user' };
     const token = jwt.sign(user, JWT_SECRET, { expiresIn: '24h' });
+    console.log('Login success:', { email, role: user.role });
     res.json({ user, token });
   } catch (error: any) {
     console.error('Login error:', error);

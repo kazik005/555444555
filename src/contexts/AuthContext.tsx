@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
 
 interface User {
   id: string;
@@ -54,15 +55,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
     
     let data;
-    const text = await res.text();
     try {
+      const text = await res.text();
+      console.log('Login response raw:', text);
       data = text ? JSON.parse(text) : {};
     } catch (e) {
-      throw new Error('Ошибка сервера: некорректный ответ');
+      console.error('JSON parse error:', e);
+      throw new Error('Ошибка сервера: некорректный ответ (JSON parse error)');
     }
 
     if (!res.ok) {
-      throw new Error(data.error || 'Ошибка входа');
+      throw new Error(data.error || `Ошибка сервера: ${res.status}`);
     }
     
     setUser(data.user);
