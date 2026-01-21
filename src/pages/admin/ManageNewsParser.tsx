@@ -59,7 +59,7 @@ export const ManageNewsParser = () => {
   const handleSyncNews = async (type: 'finance' | 'crypto') => {
     setLoading(true);
     try {
-      const response = await fetch('/api/sync', {
+      const response = await fetch('/api/news/sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ type })
@@ -114,7 +114,7 @@ export const ManageNewsParser = () => {
     if (!editingNews) return;
     setRewriting(true);
     try {
-      const response = await fetch('/api/rewrite', {
+      const response = await fetch('/api/news/rewrite', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
@@ -143,7 +143,7 @@ export const ManageNewsParser = () => {
     }
 
     try {
-      const response = await fetch('/api/publish', {
+      const response = await fetch('/api/news/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

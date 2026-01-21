@@ -26,7 +26,7 @@ app.use((req, res, next) => {
 
 app.use('/api', apiRouter);
 app.use('/api/auth', authRouter);
-app.use('/api/news-parse', newsParserRouter);
+app.use('/api/news', newsParserRouter);
 
 // Cron Job for AI News Sync every 2 hours
 cron.schedule('0 */2 * * *', async () => {
