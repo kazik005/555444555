@@ -156,13 +156,6 @@ export const ManageArticles = () => {
     } catch (e) { toast.error('AI Error'); }
     finally { setRewriting(null); }
   };
-    title: '',
-    slug: '',
-    category_id: '',
-    content: '',
-    image_url: '',
-    status: 'published'
-  });
 
   const fetchData = async () => {
     try {
