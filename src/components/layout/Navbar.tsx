@@ -121,17 +121,17 @@ export const Navbar = () => {
             </Link>
 
             {/* Desktop Nav */}
-            <div className="hidden lg:flex items-center gap-4 py-2">
+            <div className="hidden lg:flex items-center gap-1 py-2">
               {allItems.map((item) => (
                 <Link
                   key={item.href}
                   to={item.href}
                   className={cn(
-                    "text-sm font-medium transition-colors hover:text-primary flex items-center gap-2 px-3 py-1.5 rounded-lg whitespace-nowrap",
+                    "text-[13px] font-semibold transition-all hover:text-primary flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg whitespace-nowrap",
                     location.pathname === item.href ? "text-primary bg-primary/10 shadow-sm" : "text-muted-foreground hover:bg-muted/50"
                   )}
                 >
-                  <item.icon className="w-4 h-4" />
+                  <item.icon className="w-3.5 h-3.5" />
                   {item.name}
                 </Link>
               ))}
