@@ -30,9 +30,9 @@ export const HomePage = () => {
   useEffect(() => {
     const fetchOffers = async () => {
       try {
-        const data = await dbAdapter.offers.list({ is_featured: 1 });
+        const data = await dbAdapter.offers.list();
         if (data && data.length > 0) {
-          setFeaturedOffers(data);
+          setFeaturedOffers(data.filter((o: any) => o.is_featured).slice(0, 2));
         } else {
           // Fallback mock
           setFeaturedOffers([
@@ -43,6 +43,14 @@ export const HomePage = () => {
               image_url: 'https://images.unsplash.com/photo-1540553016722-983e48a2cd10?w=800&q=80',
               external_url: 'https://google.com',
               rating: 4.9
+            },
+            {
+              id: '2',
+              title: 'Потребительский кредит',
+              description: 'Ставки от 4.5% годовых. Одобрение за 2 минуты.',
+              image_url: 'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=800&q=80',
+              external_url: 'https://google.com',
+              rating: 4.7
             }
           ]);
         }

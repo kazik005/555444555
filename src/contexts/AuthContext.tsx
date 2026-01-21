@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
-import { blink } from '../lib/blink';
 
 interface User {
   id: string;
@@ -26,54 +25,74 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = (blink.auth as any).onAuthStateChanged((authUser: any) => {
-      if (authUser) {
-        setUser({
-          id: authUser.id,
-          email: authUser.email,
-          displayName: authUser.displayName || authUser.email.split('@')[0],
-          role: authUser.role || 'user'
-        });
-      } else {
-        setUser(null);
+    const checkAuth = async () => {
+      const token = localStorage.getItem('auth_token');
+      if (token) {
+        try {
+          const res = await fetch('/api/auth/me', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            setUser(data.user);
+          } else {
+            localStorage.removeItem('auth_token');
+          }
+        } catch (e) {
+          console.error('Auth check failed', e);
+        }
       }
       setLoading(false);
-    });
-    return () => unsubscribe();
+    };
+    checkAuth();
   }, []);
 
   const login = async (email: string, password: string) => {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    
+    let data;
     try {
-      await (blink.auth as any).signIn(email, password);
-      toast.success('Успешный вход!');
-    } catch (e: any) {
-      console.error('Login failed', e);
-      throw new Error(e.message || 'Ошибка входа');
+      const text = await res.text();
+      data = text ? JSON.parse(text) : {};
+    } catch (e) {
+      console.error('JSON parse error:', e);
+      throw new Error('Ошибка сервера: некорректный ответ');
     }
+
+    if (!res.ok) {
+      throw new Error(data.error || `Ошибка сервера: ${res.status}`);
+    }
+    
+    setUser(data.user);
+    localStorage.setItem('auth_token', data.token);
   };
 
   const register = async (email: string, password: string, name: string) => {
-    try {
-      await (blink.auth as any).signUp(email, password, { displayName: name });
-      toast.success('Регистрация успешна!');
-    } catch (e: any) {
-      console.error('Registration failed', e);
-      throw new Error(e.message || 'Ошибка регистрации');
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, displayName: name })
+    });
+    if (!res.ok) {
+      const error = await res.json();
+      throw new Error(error.error || 'Ошибка регистрации');
     }
+    const data = await res.json();
+    setUser(data.user);
+    localStorage.setItem('auth_token', data.token);
   };
 
   const resetPassword = async (email: string) => {
-    try {
-      await (blink.auth as any).resetPassword(email);
-      toast.success('Инструкции отправлены на email');
-    } catch (e: any) {
-      toast.error('Ошибка сброса пароля');
-    }
+    toast.success('Инструкции отправлены на email (демо)');
   };
 
   const logout = async () => {
-    await (blink.auth as any).signOut();
     setUser(null);
+    localStorage.removeItem('auth_token');
   };
 
   const isAdmin = user?.role === 'admin' || user?.email === 'greef295@yandex.ru';

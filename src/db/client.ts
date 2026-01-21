@@ -1,58 +1,71 @@
-import { blink } from '../lib/blink';
+const API_BASE = '/api';
 
-const db = (blink as any).db;
+const fetchApi = async (path: string, options?: RequestInit) => {
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options?.headers,
+    },
+  });
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error || 'API Request failed');
+  }
+  return response.json();
+};
 
 export const dbAdapter = {
   categories: {
-    list: async (params?: any) => db.categories.find(params),
-    get: async (id: string) => db.categories.findOne({ id }),
-    create: async (data: any) => db.categories.upsert(data),
-    update: async (id: string, data: any) => db.categories.upsert({ ...data, id }),
-    delete: async (id: string) => db.categories.delete({ id }),
+    list: (params?: any) => fetchApi('/categories'),
+    get: (id: string) => fetchApi(`/categories/${id}`),
+    create: (data: any) => fetchApi('/categories', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: string, data: any) => fetchApi(`/categories/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: string) => fetchApi(`/categories/${id}`, { method: 'DELETE' }),
   },
   articles: {
-    list: async (params?: any) => db.articles.find(params),
-    get: async (id: string) => db.articles.findOne({ id }),
-    create: async (data: any) => db.articles.upsert(data),
-    update: async (id: string, data: any) => db.articles.upsert({ ...data, id }),
-    delete: async (id: string) => db.articles.delete({ id }),
+    list: (params?: any) => fetchApi('/articles'),
+    get: (id: string) => fetchApi(`/articles/${id}`),
+    create: (data: any) => fetchApi('/articles', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: string, data: any) => fetchApi(`/articles/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: string) => fetchApi(`/articles/${id}`, { method: 'DELETE' }),
   },
   news: {
-    list: async (params?: any) => db.news.find(params),
-    get: async (id: string) => db.news.findOne({ id }),
-    create: async (data: any) => db.news.upsert(data),
-    update: async (id: string, data: any) => db.news.upsert({ ...data, id }),
-    delete: async (id: string) => db.news.delete({ id }),
+    list: (params?: any) => fetchApi('/news'),
+    get: (id: string) => fetchApi(`/news/${id}`),
+    create: (data: any) => fetchApi('/news', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: string, data: any) => fetchApi(`/news/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: string) => fetchApi(`/news/${id}`, { method: 'DELETE' }),
   },
   offers: {
-    list: async (params?: any) => db.offers.find(params),
-    get: async (id: string) => db.offers.findOne({ id }),
-    create: async (data: any) => db.offers.upsert(data),
-    update: async (id: string, data: any) => db.offers.upsert({ ...data, id }),
-    delete: async (id: string) => db.offers.delete({ id }),
+    list: (params?: any) => fetchApi('/offers'),
+    get: (id: string) => fetchApi(`/offers/${id}`),
+    create: (data: any) => fetchApi('/offers', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: string, data: any) => fetchApi(`/offers/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: string) => fetchApi(`/offers/${id}`, { method: 'DELETE' }),
   },
   affiliates: {
-    list: async (params?: any) => db.affiliates.find(params),
-    get: async (id: string) => db.affiliates.findOne({ id }),
-    create: async (data: any) => db.affiliates.upsert(data),
-    update: async (id: string, data: any) => db.affiliates.upsert({ ...data, id }),
-    delete: async (id: string) => db.affiliates.delete({ id }),
+    list: (params?: any) => fetchApi('/affiliates'),
+    get: (id: string) => fetchApi(`/affiliates/${id}`),
+    create: (data: any) => fetchApi('/affiliates', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: string, data: any) => fetchApi(`/affiliates/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: string) => fetchApi(`/affiliates/${id}`, { method: 'DELETE' }),
   },
   rates: {
-    list: async (params?: any) => db.currencyRates.find(params),
-    update: async (id: string, data: any) => db.currencyRates.upsert({ ...data, id }),
-    delete: async (id: string) => db.currencyRates.delete({ id }),
+    list: (params?: any) => fetchApi('/rates'),
+    update: (id: string, data: any) => fetchApi(`/rates/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: string) => fetchApi(`/rates/${id}`, { method: 'DELETE' }),
   },
   promoCodes: {
-    list: async (params?: any) => db.promoCodes.find(params),
-    create: async (data: any) => db.promoCodes.upsert(data),
-    update: async (id: string, data: any) => db.promoCodes.upsert({ ...data, id }),
-    delete: async (id: string) => db.promoCodes.delete({ id }),
+    list: (params?: any) => fetchApi('/promo-codes'),
+    create: (data: any) => fetchApi('/promo-codes', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: string, data: any) => fetchApi(`/promo-codes/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: string) => fetchApi(`/promo-codes/${id}`, { method: 'DELETE' }),
   },
   forumTopics: {
-    list: async (params?: any) => db.forumTopics.find(params),
-    create: async (data: any) => db.forumTopics.upsert(data),
-    update: async (id: string, data: any) => db.forumTopics.upsert({ ...data, id }),
-    delete: async (id: string) => db.forumTopics.delete({ id }),
+    list: (params?: any) => fetchApi('/forum-topics'),
+    create: (data: any) => fetchApi('/forum-topics', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: string, data: any) => fetchApi(`/forum-topics/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: string) => fetchApi(`/forum-topics/${id}`, { method: 'DELETE' }),
   }
 };
