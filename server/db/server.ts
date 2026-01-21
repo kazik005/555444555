@@ -21,32 +21,7 @@ const safeQuery = async (table: string, method: string, ...args: any[]) => {
 
     if (method === 'findMany') {
       try {
-        const result = await (db.query as any)[table].findMany(...args);
-        
-        // Auto-seed categories if empty and we are querying categories
-        if (table === 'categories' && (!result || result.length === 0)) {
-          const seedCategories = [
-            { name: 'Финансы', slug: 'finance', type: 'news', description: 'Финансовые новости' },
-            { name: 'Крипто', slug: 'crypto', type: 'news', description: 'Криптовалюты' },
-            { name: 'Бизнес', slug: 'business', type: 'news', description: 'Бизнес и инвестиции' }
-          ];
-          for (const cat of seedCategories) {
-            await db.insert(tableObj).values(cat).onConflictDoNothing();
-          }
-          
-          // Seed initial rates if empty
-          const ratesTable = (schema as any).rates;
-          const initialRates = [
-            { currency: 'USD', rate: '1.00', symbol: '$' },
-            { currency: 'EUR', rate: '0.92', symbol: '€' },
-            { currency: 'RUB', rate: '90.00', symbol: '₽' }
-          ];
-          for (const rate of initialRates) {
-            await db.insert(ratesTable).values(rate).onConflictDoNothing();
-          }
-
-          return await (db.query as any)[table].findMany(...args);
-        }
+        const result = await (db.query as any)[table].findMany(args[0] || {});
         return result || [];
       } catch (err: any) {
         console.error(`FindMany error on ${table}:`, err);
@@ -54,7 +29,12 @@ const safeQuery = async (table: string, method: string, ...args: any[]) => {
       }
     }
     if (method === 'findFirst') {
-      return await (db.query as any)[table].findFirst(...args);
+      try {
+        return await (db.query as any)[table].findFirst(args[0] || {});
+      } catch (err) {
+        console.error(`FindFirst error on ${table}:`, err);
+        return null;
+      }
     }
     
     if (method === 'insert') {
@@ -68,10 +48,22 @@ const safeQuery = async (table: string, method: string, ...args: any[]) => {
       }
     }
     if (method === 'update') {
-      return await db.update(tableObj).set(args[1]).where(eq(tableObj.id, args[0])).returning();
+      try {
+        const result = await db.update(tableObj).set(args[1]).where(eq(tableObj.id, args[0])).returning();
+        return result[0];
+      } catch (err) {
+        console.error(`Update error on ${table}:`, err);
+        throw err;
+      }
     }
     if (method === 'delete') {
-      return await db.delete(tableObj).where(eq(tableObj.id, args[0])).returning();
+      try {
+        const result = await db.delete(tableObj).where(eq(tableObj.id, args[0])).returning();
+        return result[0];
+      } catch (err) {
+        console.error(`Delete error on ${table}:`, err);
+        throw err;
+      }
     }
   } catch (e) {
     console.error(`Query error ${table}.${method}:`, e);
@@ -96,7 +88,7 @@ export const dbAdapter = {
   },
   news: {
     list: (params: any) => safeQuery('news', 'findMany', params),
-    get: (id: any) => safeQuery('news', 'findFirst', { where: (n: any) => eq(n.id, id) }),
+    get: (id: any) => safeQuery('news', 'findFirst', { where: (n: any, { eq }: any) => eq(n.id, id) }),
     create: (data: any) => safeQuery('news', 'insert', data),
     update: (id: any, data: any) => safeQuery('news', 'update', id, data),
     delete: (id: any) => safeQuery('news', 'delete', id)

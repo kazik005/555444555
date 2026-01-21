@@ -167,8 +167,8 @@ export const ManageNews = () => {
   const fetchData = async () => {
     try {
       const [newsData, catsData] = await Promise.all([
-        dbAdapter.news.list({ orderBy: { created_at: 'desc' } }),
-        dbAdapter.categories.list({ where: (c: any, { eq }: any) => eq(c.type, 'news') })
+        (dbAdapter as any).news.list({ orderBy: { created_at: 'desc' } }),
+        (dbAdapter as any).categories.list({ where: (c: any, { eq }: any) => eq(c.type, 'news') })
       ]);
       setNews(newsData as any as News[]);
       setCategories(catsData as any as Category[]);
@@ -182,16 +182,6 @@ export const ManageNews = () => {
   useEffect(() => {
     fetchData();
   }, []);
-
-  const generateSlug = (title: string) => {
-    return title
-      .toLowerCase()
-      .replace(/[^a-z0-9а-яё\s-]/gi, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-')
-      .replace(/^-|-$/g, '')
-      .slice(0, 60);
-  };
 
   const handleSubmit = async () => {
     if (!user) return;
@@ -217,16 +207,11 @@ export const ManageNews = () => {
       };
 
       if (editingId) {
-        await dbAdapter.news.update(Number(editingId), dataToSave);
+        await (dbAdapter as any).news.update(Number(editingId), dataToSave);
         toast.success('Новость обновлена');
       } else {
-        // Ensure slug is unique
-        const finalData = {
-          ...dataToSave,
-          slug: dataToSave.slug + '-' + Date.now().toString().slice(-4)
-        };
-        await dbAdapter.news.create(finalData);
-        toast.success('Новость опубликована');
+        await (dbAdapter as any).news.create(dataToSave);
+        toast.success('Новость создана');
       }
       setIsDialogOpen(false);
       resetForm();
@@ -260,7 +245,7 @@ export const ManageNews = () => {
   const handleDelete = async (id: string) => {
     if (!window.confirm('Удалить эту новость?')) return;
     try {
-      await dbAdapter.news.delete(Number(id));
+      await (dbAdapter as any).news.delete(Number(id));
       toast.success('Новость удалена');
       fetchData();
     } catch (error) {
@@ -274,8 +259,7 @@ export const ManageNews = () => {
 
     try {
       toast.loading('Загрузка изображения...', { id: 'upload' });
-      // @ts-ignore - SDK type mismatch
-      const { url } = await blink.storage.upload(file);
+      const { url } = await (blink.storage as any).upload(file);
       setFormData(prev => ({ ...prev, image_url: url }));
       toast.success('Изображение загружено', { id: 'upload' });
     } catch (error) {
@@ -300,7 +284,6 @@ export const ManageNews = () => {
     });
   };
 
-  // Parser functions
   const parseFromUrl = async () => {
     if (!customUrl.trim()) {
       toast.error('Введите URL');
@@ -324,80 +307,6 @@ export const ManageNews = () => {
       toast.error('Ошибка парсинга');
     } finally {
       setParsingUrl(false);
-    }
-  };
-
-  const parseFromBanki = async () => {
-    setParsingBanki(true);
-    try {
-      const { links } = await (blink.data as any).scrape('https://www.banki.ru/news/');
-      
-      const items: ParsedNews[] = await Promise.all(
-        links
-          .filter((l: any) => l.url.includes('/news/daytheme/') || l.url.includes('/news/lenta/'))
-          .slice(0, 5)
-          .map(async (l: any) => {
-            const url = l.url.startsWith('http') ? l.url : `https://www.banki.ru${l.url}`;
-            try {
-              const { markdown } = await (blink.data as any).scrape(url);
-              return {
-                title: l.text || 'Новость',
-                url,
-                content: markdown || ''
-              };
-            } catch (e) {
-              return {
-                title: l.text || 'Новость',
-                url,
-                content: ''
-              };
-            }
-          })
-      );
-
-      setParsedItems(prev => [...items, ...prev]);
-      toast.success(`Загружено ${items.length} новостей`);
-    } catch (error) {
-      toast.error('Ошибка парсинга');
-    } finally {
-      setParsingBanki(false);
-    }
-  };
-
-  const parseFromCrypto = async () => {
-    setParsingBanki(true); // Reuse state for simplicity
-    try {
-      const { links } = await (blink.data as any).scrape('https://forklog.com/news');
-      
-      const items: ParsedNews[] = await Promise.all(
-        links
-          .filter((l: any) => l.url.includes('/news/') && l.text && l.text.length > 20)
-          .slice(0, 5)
-          .map(async (l: any) => {
-            const url = l.url.startsWith('http') ? l.url : `https://forklog.com${l.url}`;
-            try {
-              const { markdown } = await (blink.data as any).scrape(url);
-              return {
-                title: l.text,
-                url,
-                content: markdown || ''
-              };
-            } catch (e) {
-              return {
-                title: l.text,
-                url,
-                content: ''
-              };
-            }
-          })
-      );
-
-      setParsedItems(prev => [...items, ...prev]);
-      toast.success(`Загружено ${items.length} крипто-новостей`);
-    } catch (error) {
-      toast.error('Ошибка парсинга крипто');
-    } finally {
-      setParsingBanki(false);
     }
   };
 
@@ -447,7 +356,7 @@ export const ManageNews = () => {
 
     try {
       const slug = slugify(item.title) + '-' + Date.now().toString().slice(-4);
-      await dbAdapter.news.create({
+      await (dbAdapter as any).news.create({
         title: item.title,
         slug,
         content: item.rewrittenContent,
@@ -653,49 +562,25 @@ export const ManageNews = () => {
                 ) : news.length > 0 ? (
                   news.map((item) => (
                     <TableRow key={item.id}>
-                      <TableCell className="font-medium max-w-[300px]">
-                        <div className="flex items-center gap-2">
-                          {Number(item.is_featured) === 1 && (
-                            <Star className="w-4 h-4 text-yellow-500 fill-yellow-500 shrink-0" />
-                          )}
-                          <span className="truncate">{item.title}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {categories.find(c => c.id === item.category_id)?.name || 'N/A'}
-                      </TableCell>
-                      <TableCell className="text-xs">
-                        {item.created_at ? format(new Date(item.created_at), 'dd.MM.yyyy HH:mm', { locale: ru }) : 'N/A'}
-                      </TableCell>
+                      <TableCell className="font-medium max-w-[300px] truncate">{item.title}</TableCell>
+                      <TableCell>{categories.find(c => c.id === item.category_id)?.name || 'N/A'}</TableCell>
+                      <TableCell className="text-xs">{format(new Date(item.created_at), 'dd.MM.yyyy', { locale: ru })}</TableCell>
+                      <TableCell>{item.views || 0}</TableCell>
                       <TableCell>
-                        <div className="flex items-center gap-1.5">
-                          <Eye className="w-3.5 h-3.5 text-muted-foreground" />
-                          {item.views || 0}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={item.status === 'published' ? 'default' : 'secondary'}>
-                          {item.status === 'published' ? 'Опубл.' : 'Черновик'}
+                        <Badge variant={item.status === 'published' ? 'default' : 'outline'}>
+                          {item.status === 'published' ? 'Опубликовано' : 'Черновик'}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => handleEdit(item)}>
-                            <Pencil className="w-4 h-4 text-primary" />
-                          </Button>
-                          <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)}>
-                            <Trash2 className="w-4 h-4 text-destructive" />
-                          </Button>
+                          <Button variant="ghost" size="icon" onClick={() => handleEdit(item)}><Pencil className="w-4 h-4 text-primary" /></Button>
+                          <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)}><Trash2 className="w-4 h-4 text-destructive" /></Button>
                         </div>
                       </TableCell>
                     </TableRow>
                   ))
                 ) : (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground italic">
-                      Новостей не найдено
-                    </TableCell>
-                  </TableRow>
+                  <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground italic">Новостей не найдено</TableCell></TableRow>
                 )}
               </TableBody>
             </Table>
@@ -703,178 +588,58 @@ export const ManageNews = () => {
         </TabsContent>
 
         <TabsContent value="parser" className="mt-6 space-y-6">
-          {/* Custom URL Parser */}
-          <Card className="border-primary/20">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Link2 className="w-4 h-4 text-primary" />
-                Парсинг по ссылке
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
+          <Card>
+            <CardHeader><CardTitle>Парсинг новостей</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
               <div className="flex gap-2">
-                <Input
-                  placeholder="Вставьте URL статьи..."
-                  value={customUrl}
-                  onChange={(e) => setCustomUrl(e.target.value)}
-                  className="flex-1"
-                />
-                <Button onClick={parseFromUrl} disabled={parsingUrl} className="gap-2 shrink-0">
-                  {parsingUrl ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <RefreshCcw className="w-4 h-4" />
-                  )}
-                  Спарсить
-                </Button>
+                <Input placeholder="URL новости (Banki.ru, ForkLog и др.)" value={customUrl} onChange={e => setCustomUrl(e.target.value)} />
+                <Button onClick={parseFromUrl} disabled={parsingUrl}>{parsingUrl ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Спарсить'}</Button>
               </div>
-              <div className="flex items-center gap-2 mt-3">
-                <Button variant="outline" size="sm" onClick={parseFromBanki} disabled={parsingBanki} className="gap-2">
-                  {parsingBanki ? <Loader2 className="w-4 h-4 animate-spin" /> : <Globe className="w-4 h-4" />}
-                  Banki.ru
-                </Button>
-                <Button variant="outline" size="sm" onClick={parseFromCrypto} disabled={parsingBanki} className="gap-2">
-                  {parsingBanki ? <Loader2 className="w-4 h-4 animate-spin" /> : <Coins className="w-4 h-4" />}
-                  ForkLog (Крипто)
-                </Button>
-                <span className="text-xs text-muted-foreground">или вставьте ссылку на любую статью</span>
+              <div className="flex flex-wrap gap-2">
+                <Select value={selectedParserCategory} onValueChange={setSelectedParserCategory}>
+                  <SelectTrigger className="w-[200px]"><SelectValue placeholder="Категория для публикации" /></SelectTrigger>
+                  <SelectContent>{categories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+                </Select>
               </div>
             </CardContent>
           </Card>
 
-          {/* Category Selector */}
-          <div className="flex items-center gap-4">
-            <div className="flex-1 max-w-xs">
-              <label className="text-sm font-medium mb-1.5 block">Категория для импорта</label>
-              <Select value={selectedParserCategory} onValueChange={setSelectedParserCategory}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Выберите категорию" />
-                </SelectTrigger>
-                <SelectContent>
-                  {categories.map(c => (
-                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <Badge variant="outline" className="text-xs mt-5">AI Enabled</Badge>
-          </div>
-
-          {/* Parsed Items */}
-          {parsedItems.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4">
-              {parsedItems.map((item, index) => (
-                <Card key={item.url} className="border-none bg-muted/20 shadow-sm overflow-hidden group">
-                  <CardContent className="p-4">
-                    <div className="flex justify-between items-start gap-4">
-                      <div className="flex-1 space-y-1">
-                        <h3 className="font-bold leading-tight group-hover:text-primary transition-colors">
-                          {item.title}
-                        </h3>
-                        <a 
-                          href={item.url} 
-                          target="_blank" 
-                          rel="noopener noreferrer" 
-                          className="text-xs text-muted-foreground flex items-center gap-1 hover:text-primary"
-                        >
-                          Источник <ExternalLink className="w-3 h-3" />
-                        </a>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="gap-2"
-                          onClick={() => handleOpenParserEdit(index)}
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                          Редактировать
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="gap-2"
-                          disabled={rewriting === item.url}
-                          onClick={() => rewriteItem(index)}
-                        >
-                          {rewriting === item.url ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <Wand2 className="w-3.5 h-3.5" />
-                          )}
-                          AI Рерайт
-                        </Button>
-                        <Button 
-                          size="sm" 
-                          className="gap-2"
-                          disabled={!item.rewrittenContent}
-                          onClick={() => saveAsNews(index)}
-                        >
-                          <Save className="w-3.5 h-3.5" />
-                          Опубликовать
-                        </Button>
-                      </div>
-                    </div>
-                    {item.rewrittenContent && (
-                      <div className="mt-4 p-4 rounded-xl bg-primary/5 border border-primary/10 animate-in fade-in slide-in-from-top-2">
-                        <p className="text-sm text-muted-foreground line-clamp-3 italic">
-                          {item.rewrittenContent}
-                        </p>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-20 bg-background/50 rounded-xl border border-dashed">
-              <Newspaper className="w-12 h-12 text-muted-foreground mx-auto opacity-20 mb-3" />
-              <p className="text-muted-foreground text-sm">
-                Используйте кнопки выше для парсинга новостей
-              </p>
-            </div>
-          )}
+          {parsedItems.map((item, i) => (
+            <Card key={i}>
+              <CardContent className="pt-6 space-y-4">
+                <div className="flex justify-between items-start gap-4">
+                  <h3 className="font-bold text-lg">{item.title}</h3>
+                  <Badge variant="outline" className="shrink-0">{new URL(item.url).hostname}</Badge>
+                </div>
+                {item.rewrittenContent ? (
+                  <div className="text-sm bg-primary/5 p-4 rounded-xl border border-primary/10 whitespace-pre-wrap">{item.rewrittenContent.slice(0, 500)}...</div>
+                ) : (
+                  <div className="text-sm text-muted-foreground italic">Текст еще не уникализирован AI</div>
+                )}
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" onClick={() => handleOpenParserEdit(i)} className="gap-2"><Pencil className="w-4 h-4" /> Правка</Button>
+                  <Button variant="outline" size="sm" onClick={() => rewriteItem(i)} disabled={rewriting === item.url} className="gap-2">
+                    {rewriting === item.url ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 className="w-4 h-4" />} AI Рерайт
+                  </Button>
+                  <Button size="sm" onClick={() => saveAsNews(i)} disabled={!item.rewrittenContent} className="gap-2"><Save className="w-4 h-4" /> Опубликовать</Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </TabsContent>
       </Tabs>
 
       <Dialog open={isParserEditDialogOpen} onOpenChange={setIsParserEditDialogOpen}>
-        <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Редактирование и AI рерайт</DialogTitle>
-          </DialogHeader>
+        <DialogContent className="sm:max-w-[700px]">
+          <DialogHeader><DialogTitle>Редактирование спарсеной новости</DialogTitle></DialogHeader>
           <div className="space-y-4 py-4">
+            <div className="space-y-2"><label className="text-sm font-medium">Заголовок</label><Input value={parserEditData.title} onChange={e => setParserEditData({...parserEditData, title: e.target.value})} /></div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Заголовок</label>
-              <Input 
-                value={parserEditData.title}
-                onChange={(e) => setParserEditData(prev => ({ ...prev, title: e.target.value }))}
-              />
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-medium">Контент (оригинал или рерайт)</label>
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  className="gap-2 text-primary border-primary/20 hover:bg-primary/5"
-                  onClick={handleAiRewriteInEdit}
-                  disabled={rewriting === 'editing'}
-                >
-                  {rewriting === 'editing' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-                  Улучшить с AI
-                </Button>
-              </div>
-              <Textarea 
-                className="min-h-[400px] font-sans text-sm leading-relaxed"
-                value={parserEditData.content}
-                onChange={(e) => setParserEditData(prev => ({ ...prev, content: e.target.value }))}
-              />
+              <div className="flex justify-between items-center"><label className="text-sm font-medium">Контент</label><Button variant="ghost" size="sm" onClick={handleAiRewriteInEdit} disabled={rewriting === 'editing'} className="text-primary gap-2">{rewriting === 'editing' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />} AI Рерайт</Button></div>
+              <Textarea className="min-h-[300px]" value={parserEditData.content} onChange={e => setParserEditData({...parserEditData, content: e.target.value})} />
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsParserEditDialogOpen(false)}>Отмена</Button>
-            <Button onClick={handleSaveParserEdit}>Применить изменения</Button>
-          </DialogFooter>
+          <DialogFooter><Button onClick={handleSaveParserEdit}>Сохранить изменения</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
