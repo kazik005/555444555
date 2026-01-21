@@ -13,7 +13,7 @@ router.post('/login', async (req: Request, res: Response) => {
   }
   try {
     // В реальном приложении здесь должна быть проверка хеша пароля
-    const user = { id: '1', email, displayName: 'User', role: email === 'greef295@yandex.ru' ? 'admin' : 'user' };
+    const user = { id: '1', email, displayName: 'Admin', role: 'admin' };
     const token = jwt.sign(user, JWT_SECRET, { expiresIn: '24h' });
     console.log('Login success:', { email, role: user.role });
     
