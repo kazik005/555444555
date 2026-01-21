@@ -13,7 +13,7 @@ const pool = new pg.Pool({
   user: process.env.PGUSER,
   password: process.env.PGPASSWORD,
   database: process.env.PGDATABASE,
-  ssl: { rejectUnauthorized: false }
+  ssl: process.env.PGHOST?.includes('helium') || process.env.DATABASE_URL?.includes('neon.tech') ? { rejectUnauthorized: false } : false
 });
 
 export const db = drizzle(pool, { schema });
