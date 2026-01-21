@@ -197,14 +197,16 @@ export const ManageNews = () => {
         slug: formData.slug,
         content: formData.content,
         excerpt: formData.excerpt || formData.content.slice(0, 200),
-        image_url: formData.image_url,
-        source_url: formData.source_url,
-        category_id: Number(formData.category_id),
-        status: formData.status,
-        is_featured: formData.is_featured,
+        image_url: formData.image_url || null,
+        source_url: formData.source_url || null,
+        category_id: formData.category_id ? Number(formData.category_id) : null,
+        status: formData.status || 'published',
+        is_featured: formData.is_featured === true || Number(formData.is_featured) === 1,
         meta_title: formData.meta_title || formData.title,
         meta_description: formData.meta_description || formData.excerpt || formData.content.slice(0, 160),
       };
+
+      console.log('Sending to dbAdapter:', dataToSave);
 
       if (editingId) {
         await (dbAdapter as any).news.update(Number(editingId), dataToSave);

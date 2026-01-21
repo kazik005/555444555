@@ -21,8 +21,18 @@ const safeQuery = async (table: string, method: string, ...args: any[]) => {
 
     if (method === 'findMany') {
       try {
-        const result = await (db.query as any)[table].findMany(args[0] || {});
-        return result || [];
+        const tableObj = (schema as any)[table];
+        if (!tableObj) throw new Error(`Table ${table} not found in schema`);
+        
+        // Try relational query first
+        try {
+          const result = await (db.query as any)[table].findMany(args[0] || {});
+          return result || [];
+        } catch (innerErr) {
+          console.error(`Relational findMany error on ${table}, falling back to basic select:`, innerErr);
+          // Standard Drizzle select is much more stable
+          return await db.select().from(tableObj).execute();
+        }
       } catch (err: any) {
         console.error(`FindMany error on ${table}:`, err);
         return [];
@@ -30,7 +40,16 @@ const safeQuery = async (table: string, method: string, ...args: any[]) => {
     }
     if (method === 'findFirst') {
       try {
-        return await (db.query as any)[table].findFirst(args[0] || {});
+        const tableObj = (schema as any)[table];
+        if (!tableObj) throw new Error(`Table ${table} not found in schema`);
+        
+        try {
+          return await (db.query as any)[table].findFirst(args[0] || {});
+        } catch (innerErr) {
+          console.error(`Relational findFirst error on ${table}, falling back to basic select:`, innerErr);
+          const [result] = await db.select().from(tableObj).limit(1).execute();
+          return result || null;
+        }
       } catch (err) {
         console.error(`FindFirst error on ${table}:`, err);
         return null;

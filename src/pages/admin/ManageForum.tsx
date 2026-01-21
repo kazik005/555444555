@@ -28,12 +28,13 @@ import {
 } from '../../components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { Badge } from '../../components/ui/badge';
-import { MessageSquare, Trash2, CheckCircle, Plus, FolderPlus, Pencil } from 'lucide-react';
+import { MessageSquare, Trash2, CheckCircle, Plus, FolderPlus, Pencil, Upload } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { useAuth } from '../../contexts/AuthContext';
 import { slugify } from '../../utils/slugify';
+import { blink } from '../../lib/blink';
 
 interface Topic {
   id: string;
@@ -84,7 +85,6 @@ export const ManageForum = () => {
       ]);
       setTopics(topicsData as any as Topic[]);
       setForumCategories(catsData as any as ForumCategory[]);
-      // Posts migration is more complex, skipping for brevity in fast mode if not critical
     } catch (error) {
       console.error('Failed to fetch:', error);
     } finally {
@@ -95,6 +95,51 @@ export const ManageForum = () => {
   useEffect(() => {
     fetchData();
   }, []);
+
+  const handleEditCategory = (cat: ForumCategory) => {
+    setEditingCategoryId(cat.id);
+    setCategoryForm({
+      name: cat.name,
+      slug: cat.slug,
+      description: cat.description || ''
+    });
+    setIsCategoryDialogOpen(true);
+  };
+
+  const handleEditTopic = (topic: Topic) => {
+    setEditingTopicId(topic.id);
+    setTopicForm({
+      title: topic.title,
+      category_id: topic.category_id,
+      content: '',
+      image_url: ''
+    });
+    setIsTopicDialogOpen(true);
+  };
+
+  const resetCategoryForm = () => {
+    setEditingCategoryId(null);
+    setCategoryForm({ name: '', slug: '', description: '' });
+  };
+
+  const resetTopicForm = () => {
+    setEditingTopicId(null);
+    setTopicForm({ title: '', category_id: '', content: '', image_url: '' });
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      toast.loading('Загрузка изображения...', { id: 'upload' });
+      const { url } = await (blink.storage as any).upload(file);
+      setTopicForm(prev => ({ ...prev, image_url: url }));
+      toast.success('Изображение загружено', { id: 'upload' });
+    } catch (error) {
+      toast.error('Ошибка при загрузке', { id: 'upload' });
+    }
+  };
 
   const handleSaveCategory = async () => {
     if (!user || !categoryForm.name || !categoryForm.slug) {
@@ -146,7 +191,6 @@ export const ManageForum = () => {
       const dataToSave = {
         title: topicForm.title,
         categoryId: Number(topicForm.category_id),
-        // authorId: Number(user.id), // Assuming numeric ID for MySQL
         isApproved: true,
       };
 
@@ -188,7 +232,7 @@ export const ManageForum = () => {
 
   const handleApprovePost = async (id: string) => {
     try {
-      await (blink.db as any).forumPosts.update(id, { is_approved: "1" });
+      await (dbAdapter as any).forumPosts.update(Number(id), { isApproved: true });
       toast.success('Сообщение одобрено');
       fetchData();
     } catch (error) {
@@ -199,7 +243,7 @@ export const ManageForum = () => {
   const handleDeletePost = async (id: string) => {
     if (!window.confirm('Удалить сообщение?')) return;
     try {
-      await (blink.db as any).forumPosts.delete(id);
+      await (dbAdapter as any).forumPosts.delete(Number(id));
       toast.success('Сообщение удалено');
       fetchData();
     } catch (error) {
@@ -296,7 +340,7 @@ export const ManageForum = () => {
                     onChange={(e) => setTopicForm({ ...topicForm, title: e.target.value })}
                   />
                 </div>
-                <div className="col-span-2 space-y-2">
+                <div className="space-y-2">
                   <label className="text-sm font-medium">Изображение (URL или файл)</label>
                   <div className="flex gap-2">
                     <Input 
@@ -304,7 +348,7 @@ export const ManageForum = () => {
                       value={topicForm.image_url}
                       onChange={(e) => setTopicForm({ ...topicForm, image_url: e.target.value })}
                     />
-                    <Input 
+                    <input 
                       type="file"
                       className="hidden"
                       id="image-upload"
@@ -316,7 +360,7 @@ export const ManageForum = () => {
                       variant="outline" 
                       onClick={() => document.getElementById('image-upload')?.click()}
                     >
-                      Загрузить
+                      <Upload className="w-4 h-4" />
                     </Button>
                   </div>
                 </div>
@@ -350,7 +394,7 @@ export const ManageForum = () => {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setIsTopicDialogOpen(false)}>Отмена</Button>
-                <Button onClick={handleSaveTopic}>Создать</Button>
+                <Button onClick={handleSaveTopic}>Сохранить</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -364,7 +408,6 @@ export const ManageForum = () => {
           <TabsTrigger value="posts" className="rounded-lg px-8">Сообщения</TabsTrigger>
         </TabsList>
 
-        {/* Categories Tab */}
         <TabsContent value="categories">
           <div className="bg-muted/10 rounded-2xl border overflow-hidden">
             <Table>
