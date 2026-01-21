@@ -8,12 +8,8 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const pool = new pg.Pool({
-  host: process.env.PGHOST || '127.0.0.1',
-  port: Number(process.env.PGPORT) || 5432,
-  user: process.env.PGUSER || 'runner',
-  password: process.env.PGPASSWORD || '',
-  database: process.env.PGDATABASE || 'replit',
-  ssl: false
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DATABASE_URL?.includes('localhost') ? false : { rejectUnauthorized: false }
 });
 
 export const db = drizzle(pool, { schema });
