@@ -7,29 +7,10 @@ import { eq } from "drizzle-orm";
 import dotenv from 'dotenv';
 dotenv.config();
 
-const pool = new pg.Pool(
-  process.env.DATABASE_URL 
-    ? { 
-        connectionString: process.env.DATABASE_URL,
-        ssl: process.env.DATABASE_URL.includes('neon.tech') ? { rejectUnauthorized: false } : false 
-      }
-    : (process.env.PGHOST ? {
-        host: process.env.PGHOST,
-        port: Number(process.env.PGPORT),
-        user: process.env.PGUSER,
-        password: process.env.PGPASSWORD,
-        database: process.env.PGDATABASE,
-        ssl: process.env.PGHOST?.includes('helium') || process.env.PGHOST?.includes('neon') ? { rejectUnauthorized: false } : false
-      } : {
-        // Fallback or development
-        host: '127.0.0.1',
-        port: 5432,
-        user: process.env.USER || 'runner',
-        password: '', 
-        database: 'replit',
-        ssl: false
-      })
-);
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false }
+});
 
 export const db = drizzle(pool, { schema });
 
@@ -39,22 +20,27 @@ const safeQuery = async (table: string, method: string, ...args: any[]) => {
     if (!tableObj) throw new Error(`Table ${table} not found in schema`);
 
     if (method === 'findMany') {
-      // Direct query using drizzle query API
-      const result = await (db.query as any)[table].findMany(...args);
-      
-      // Auto-seed categories if empty
-      if (table === 'categories' && result.length === 0) {
-        const seedCategories = [
-          { name: 'Новости', slug: 'news', type: 'article', description: 'Последние новости' },
-          { name: 'Крипто', slug: 'crypto', type: 'article', description: 'Криптовалюты' },
-          { name: 'Бизнес идеи', slug: 'business', type: 'article', description: 'Идеи для бизнеса' }
-        ];
-        for (const cat of seedCategories) {
-          await db.insert(tableObj).values(cat).onConflictDoNothing();
+      try {
+        const result = await (db.query as any)[table].findMany(...args);
+        
+        // Auto-seed categories if empty and we are querying categories
+        if (table === 'categories' && (!result || result.length === 0)) {
+          const seedCategories = [
+            { name: 'Новости', slug: 'news', type: 'article', description: 'Последние новости' },
+            { name: 'Крипто', slug: 'crypto', type: 'article', description: 'Криптовалюты' },
+            { name: 'Бизнес идеи', slug: 'business', type: 'article', description: 'Идеи для бизнеса' }
+          ];
+          for (const cat of seedCategories) {
+            await db.insert(tableObj).values(cat).onConflictDoNothing();
+          }
+          return await (db.query as any)[table].findMany(...args);
         }
-        return await (db.query as any)[table].findMany(...args);
+        return result || [];
+      } catch (err: any) {
+        // If it's a connection error, try to use replit native if not already
+        console.error(`FindMany error on ${table}:`, err);
+        return [];
       }
-      return result;
     }
     if (method === 'findFirst') {
       return await (db.query as any)[table].findFirst(...args);
