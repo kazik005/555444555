@@ -63,26 +63,25 @@ export const Navbar = () => {
 
   const navGroups = [
     {
-      label: 'Финансовые услуги',
+      label: 'Услуги',
       items: [
-        { name: 'Все займы', href: '/offers?category=loans', icon: Wallet, key: 'offers' },
+        { name: 'Займы', href: '/offers?category=loans', icon: Wallet, key: 'offers' },
         { name: 'Кредиты', href: '/offers?category=credits', icon: CreditCard, key: 'offers' },
-        { name: 'Кредитные карты', href: '/offers?category=cards', icon: CreditCard, key: 'offers' },
-        { name: 'Партнерки', href: '/affiliates', icon: LinkIcon, key: 'affiliates' },
+        { name: 'Карты', href: '/offers?category=cards', icon: CreditCard, key: 'offers' },
       ]
     },
     {
-      label: 'Полезное',
+      label: 'Инфо',
       items: [
-        { name: 'Все статьи', href: '/articles', icon: FileText, key: 'articles' },
-        { name: 'Бизнес идеи', href: '/articles?category=business', icon: Sparkles, key: 'articles' },
-        { name: 'Промокоды', href: '/promos', icon: Ticket, key: 'articles' },
+        { name: 'Статьи', href: '/articles', icon: FileText, key: 'articles' },
+        { name: 'Идеи', href: '/articles?category=business', icon: Sparkles, key: 'articles' },
+        { name: 'Промо', href: '/promos', icon: Ticket, key: 'articles' },
       ]
     },
     {
-      label: 'Инструменты и Рынок',
+      label: 'Рынок',
       items: [
-        { name: 'Курсы валют', href: '/rates', icon: TrendingUp, key: 'rates' },
+        { name: 'Курсы', href: '/rates', icon: TrendingUp, key: 'rates' },
         { name: 'Крипто', href: '/crypto', icon: Coins, key: 'crypto' },
         { name: 'Новости', href: '/news', icon: Newspaper, key: 'news' },
       ]
@@ -121,49 +120,49 @@ export const Navbar = () => {
             </Link>
 
             {/* Desktop Nav */}
-            <div className="hidden lg:flex items-center gap-1 py-2">
+            <div className="hidden lg:flex items-center gap-0.5 py-2">
               {allItems.map((item) => (
                 <Link
                   key={item.href}
                   to={item.href}
                   className={cn(
-                    "text-[13px] font-semibold transition-all hover:text-primary flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg whitespace-nowrap",
+                    "text-[12px] font-semibold transition-all hover:text-primary flex items-center gap-1 px-2 py-1.5 rounded-lg whitespace-nowrap",
                     location.pathname === item.href ? "text-primary bg-primary/10 shadow-sm" : "text-muted-foreground hover:bg-muted/50"
                   )}
                 >
-                  <item.icon className="w-3.5 h-3.5" />
+                  <item.icon className="w-3 h-3" />
                   {item.name}
                 </Link>
               ))}
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             {isAdmin && (
               <Link to="/admin" className="hidden sm:block">
-                <Button variant="ghost" size="sm" className="gap-2 h-9 px-3">
-                  <Settings className="w-4 h-4 text-primary" />
+                <Button variant="ghost" size="sm" className="gap-1 h-8 px-2 text-xs">
+                  <Settings className="w-3.5 h-3.5 text-primary" />
                   Админ
                 </Button>
               </Link>
             )}
 
             {user ? (
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" onClick={() => logout()} className="gap-2 h-9 px-3">
-                  <LogOut className="w-4 h-4" />
+              <div className="flex items-center gap-1.5">
+                <Button variant="outline" size="sm" onClick={() => logout()} className="gap-1 h-8 px-2 text-xs">
+                  <LogOut className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Выйти</span>
                 </Button>
               </div>
             ) : (
-              <div className="hidden sm:flex items-center gap-2">
+              <div className="hidden sm:flex items-center gap-1.5">
                 <Link to="/login">
-                  <Button variant="ghost" size="sm" className="h-9 px-3">
+                  <Button variant="ghost" size="sm" className="h-8 px-2 text-xs">
                     Войти
                   </Button>
                 </Link>
                 <Link to="/register">
-                  <Button size="sm" className="h-9 px-4 bg-primary shadow-sm hover:shadow-md transition-all">
+                  <Button size="sm" className="h-8 px-3 bg-primary shadow-sm hover:shadow-md transition-all text-xs">
                     Регистрация
                   </Button>
                 </Link>
