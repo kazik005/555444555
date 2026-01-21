@@ -5,7 +5,7 @@ export default defineConfig({
   schema: "./server/db/schema.ts",
   dialect: "postgresql",
   dbCredentials: {
-    url: process.env.DATABASE_URL?.replace('localhost', '127.0.0.1')!,
-    ssl: false
+    url: process.env.DATABASE_URL!,
+    ssl: process.env.DATABASE_URL?.includes('neon.tech') || process.env.DATABASE_URL?.includes('google') ? { rejectUnauthorized: false } : false
   },
 });

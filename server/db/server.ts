@@ -8,8 +8,8 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const pool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL?.replace('localhost', '127.0.0.1'),
-  ssl: false
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DATABASE_URL?.includes('neon.tech') || process.env.DATABASE_URL?.includes('google') ? { rejectUnauthorized: false } : false
 });
 
 export const db = drizzle(pool, { schema });
