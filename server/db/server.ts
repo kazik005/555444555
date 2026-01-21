@@ -19,14 +19,14 @@ const pool = new pg.Pool(
         user: process.env.PGUSER,
         password: process.env.PGPASSWORD,
         database: process.env.PGDATABASE,
-        ssl: process.env.PGHOST?.includes('helium') ? { rejectUnauthorized: false } : false
+        ssl: process.env.PGHOST?.includes('helium') || process.env.PGHOST?.includes('neon') ? { rejectUnauthorized: false } : false
       } : {
-        // Local Ubuntu configuration
-        host: process.env.DB_HOST || 'localhost',
-        port: Number(process.env.DB_PORT) || 5432,
-        user: process.env.DB_USER || 'metoduser',
-        password: process.env.DB_PASSWORD || 'your_password_here', 
-        database: process.env.DB_NAME || 'metodb',
+        // Fallback or development
+        host: '127.0.0.1',
+        port: 5432,
+        user: process.env.USER || 'runner',
+        password: '', 
+        database: 'replit',
         ssl: false
       })
 );

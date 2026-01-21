@@ -149,8 +149,19 @@ export const ManageNewsParser = () => {
   };
 
   const handlePublish = async () => {
-    if (!editingNews || !selectedCategory) {
-      toast.error('Выберите категорию и убедитесь, что новость отредактирована');
+    if (!editingNews) {
+      toast.error('Ошибка: данные новости не найдены');
+      return;
+    }
+    
+    if (!selectedCategory) {
+      toast.error('Пожалуйста, выберите категорию для публикации');
+      return;
+    }
+
+    const contentToPublish = editingNews.rewrittenContent || editingNews.content || editingNews.description;
+    if (!contentToPublish) {
+      toast.error('Ошибка: отсутствует текст новости');
       return;
     }
 
@@ -161,7 +172,7 @@ export const ManageNewsParser = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title: editingNews.title,
-          content: editingNews.rewrittenContent || editingNews.content || editingNews.description,
+          content: contentToPublish,
           category_id: selectedCategory,
           image_url: editingNews.image_url || '',
           source_url: editingNews.url,
@@ -169,8 +180,10 @@ export const ManageNewsParser = () => {
         })
       });
 
+      const result = await response.json();
+
       if (response.ok) {
-        toast.success('Новость опубликована');
+        toast.success('Новость успешно опубликована!');
         if (editIndex !== null) {
           setNews(prev => prev.filter((_, i) => i !== editIndex));
         }
@@ -178,10 +191,10 @@ export const ManageNewsParser = () => {
         setEditingNews(null);
         setEditIndex(null);
       } else {
-        const errorData = await response.json();
-        toast.error(`Ошибка при публикации: ${errorData.error || 'Неизвестная ошибка'}`);
+        toast.error(`Ошибка при публикации: ${result.error || 'Неизвестная ошибка'}`);
       }
     } catch (error: any) {
+      console.error('Publish Error:', error);
       toast.error(`Ошибка сети при публикации: ${error.message}`);
     }
   };
