@@ -52,6 +52,7 @@ DATABASE_URL = "postgresql://metoduser:05KaziK05)@localhost:5432/metodb"
 DATABASE_URL = "postgresql://metoduser:05KaziK05)@localhost:5432/metodb"
 
 [deployment]
-deploymentTarget = "static"
+deploymentTarget = "autoscale"
 build = ["npm install && npm run build"]
 publicDir = "dist"
+run = ["npm", "run", "server"]
