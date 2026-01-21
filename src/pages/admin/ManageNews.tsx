@@ -44,7 +44,8 @@ import {
   Save,
   ExternalLink,
   Star,
-  Coins
+  Coins,
+  Sparkles
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
@@ -268,6 +269,7 @@ export const ManageNews = () => {
 
     try {
       toast.loading('Загрузка изображения...', { id: 'upload' });
+      // @ts-ignore - SDK type mismatch
       const { url } = await blink.storage.upload(file);
       setFormData(prev => ({ ...prev, image_url: url }));
       toast.success('Изображение загружено', { id: 'upload' });
