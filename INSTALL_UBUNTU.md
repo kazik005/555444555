@@ -185,27 +185,36 @@ sudo systemctl restart nginx
 
 ### 9. Возможные проблемы и решение ошибок Nginx
 
-Если `systemctl status nginx.service` показывает ошибку:
+Если `systemctl status nginx.service` показывает ошибку `Failed to start nginx.service`:
 
-1. **Проверьте синтаксис конфига**:
-```bash
-sudo nginx -t
-```
+1. **Проверьте синтаксис конфига (ОБЯЗАТЕЛЬНО)**:
+   ```bash
+   sudo nginx -t
+   ```
+   Если вы видите `nginx: [emerg] ...`, значит в конфиге ошибка. Исправьте её, прежде чем продолжать.
 
-2. **Типичные ошибки в конфиге**:
-   - **Пути к SSL**: Убедитесь, что файлы по путям `ssl_certificate` и `ssl_certificate_key` действительно существуют. Если файлов нет, Nginx не запустится.
-   - **Порт 80/443 уже занят**: Проверьте, не запущено ли другое приложение на этих портах: `sudo lsof -i :80`.
-   - **Права доступа**: Убедитесь, что у Nginx есть доступ к папке `dist`:
-     ```bash
-     sudo chmod -R 755 /var/www/m-etod
-     ```
-   - **Дублирование `default`**: Если вы создали новый конфиг, удалите дефолтный, чтобы избежать конфликтов имен:
-     ```bash
-     sudo rm /etc/nginx/sites-enabled/default
-     sudo systemctl restart nginx
-     ```
+2. **Конфликт с Apache или другим процессом**:
+   Часто порт 80 уже занят. Проверьте:
+   ```bash
+   sudo fuser -k 80/tcp
+   sudo systemctl stop apache2 2>/dev/null
+   ```
 
-3. **Просмотр детальной ошибки**:
-```bash
-sudo journalctl -xeu nginx.service
-```
+3. **Права доступа к логам**:
+   Если Nginx не может писать логи, он не запустится:
+   ```bash
+   sudo chown -R www-data:www-data /var/log/nginx
+   ```
+
+4. **Проблемы с SSL**:
+   Если вы включили Вариант Б (свой сертификат), но файлов нет на месте:
+   ```bash
+   ls -l /etc/ssl/m-etod/your_certificate.crt
+   ```
+   Если файлов нет, закомментируйте SSL-строки в конфиге и используйте Вариант А.
+
+5. **Просмотр детальной ошибки**:
+   Если ничего не помогло, смотрите логи системы:
+   ```bash
+   sudo journalctl -xeu nginx.service --no-pager | tail -n 20
+   ```
