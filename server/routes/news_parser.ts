@@ -66,10 +66,24 @@ async function fetchFullContent(url: string) {
     let imageUrl = '';
 
     // Common article selectors
-    const article = $('article, .article, .post-content, .entry-content, .js-mediator-article');
-    if (article.length > 0) {
-      content = article.text().trim();
-      imageUrl = article.find('img').first().attr('src') || '';
+    const selectors = [
+      'article', '.article', '.post-content', '.entry-content', '.js-mediator-article',
+      '.article__text', '.article__content', '.news-text', '.post-text', '.content',
+      '.news-item__content', '.article-body', '.entry-content', '.post__content'
+    ];
+    
+    let contentElement = null;
+    for (const selector of selectors) {
+      const el = $(selector);
+      if (el.length > 0) {
+        contentElement = el;
+        break;
+      }
+    }
+
+    if (contentElement) {
+      content = contentElement.text().trim();
+      imageUrl = contentElement.find('img').first().attr('src') || '';
     } else {
       content = $('p').map((i, el) => $(el).text()).get().join('\n');
       imageUrl = $('img').first().attr('src') || '';

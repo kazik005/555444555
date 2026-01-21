@@ -180,11 +180,11 @@ export const ManageNewsParser = () => {
         <div className="flex gap-2">
           <Button onClick={() => handleSyncNews('finance')} disabled={loading} variant="outline" className="gap-2">
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCcw className="w-4 h-4" />}
-            Финансы
+            Banki.ru (Финансы)
           </Button>
           <Button onClick={() => handleSyncNews('crypto')} disabled={loading} variant="outline" className="gap-2">
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCcw className="w-4 h-4" />}
-            Крипто
+            ForkLog (Крипто)
           </Button>
         </div>
       </div>
@@ -232,7 +232,7 @@ export const ManageNewsParser = () => {
         {news.length > 0 ? (
           <div className="grid grid-cols-1 gap-4">
             {news.map((item, index) => (
-              <Card key={index} className="border-none bg-background shadow-sm overflow-hidden group">
+              <Card key={`${item.url}-${index}`} className="border-none bg-background shadow-sm overflow-hidden group">
                 <CardContent className="p-4">
                   <div className="flex justify-between items-start gap-4">
                     <div className="flex-1 space-y-1">
@@ -325,7 +325,10 @@ export const ManageNewsParser = () => {
 
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setIsEditModalOpen(false)}>Отмена</Button>
-            <Button onClick={handlePublish} disabled={!selectedCategory}>
+            <Button 
+              onClick={handlePublish} 
+              disabled={!selectedCategory || (!editingNews.rewrittenContent && !editingNews.content)}
+            >
               Опубликовать на сайте
             </Button>
           </DialogFooter>
