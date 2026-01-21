@@ -128,9 +128,59 @@ sudo systemctl restart nginx
 ```
 
 ## 8. Установка SSL (HTTPS)
+
+### Вариант А: Автоматический сертификат (Let's Encrypt)
+Если вы хотите, чтобы сертификат выпустился и обновлялся автоматически:
 ```bash
 sudo apt install -y certbot python3-certbot-nginx
 sudo certbot --nginx -d m-etod.ru -d www.m-etod.ru
+```
+
+### Вариант Б: Установка собственного (купленного) сертификата
+Если у вас есть свои файлы сертификата (`.crt` или `.pem`) и ключа (`.key`):
+
+1. Скопируйте файлы на сервер (например, в `/etc/ssl/m-etod/`).
+2. Откройте конфиг Nginx:
+```bash
+sudo nano /etc/nginx/sites-available/m-etod.ru
+```
+3. Измените секцию `server`, чтобы она выглядела так:
+```nginx
+server {
+    listen 443 ssl;
+    server_name m-etod.ru www.m-etod.ru;
+
+    ssl_certificate /etc/ssl/m-etod/your_certificate.crt;
+    ssl_certificate_key /etc/ssl/m-etod/your_private.key;
+
+    # Рекомендуемые настройки безопасности
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+
+    location /api {
+        proxy_pass http://localhost:5000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location / {
+        root /var/www/m-etod/dist;
+        index index.html;
+        try_files $uri $uri/ /index.html;
+    }
+}
+
+# Редирект с HTTP на HTTPS
+server {
+    listen 80;
+    server_name m-etod.ru www.m-etod.ru;
+    return 301 https://$host$request_uri;
+}
+```
+4. Проверьте и перезапустите Nginx:
+```bash
+sudo nginx -t
+sudo systemctl restart nginx
 ```
 
 ## 9. Возможные проблемы
