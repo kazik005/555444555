@@ -309,7 +309,7 @@ export const ManageNews = () => {
       const newItem: ParsedNews = {
         title: metadata?.title || 'Без названия',
         url: customUrl,
-        content: markdown.slice(0, 5000)
+        content: markdown || ''
       };
 
       setParsedItems(prev => [newItem, ...prev]);
@@ -327,13 +327,28 @@ export const ManageNews = () => {
     try {
       const { links } = await (blink.data as any).scrape('https://www.banki.ru/news/');
       
-      const items: ParsedNews[] = links
-        .filter((l: any) => l.url.includes('/news/daytheme/') || l.url.includes('/news/lenta/'))
-        .slice(0, 5)
-        .map((l: any) => ({
-          title: l.text || 'Новость',
-          url: l.url.startsWith('http') ? l.url : `https://www.banki.ru${l.url}`
-        }));
+      const items: ParsedNews[] = await Promise.all(
+        links
+          .filter((l: any) => l.url.includes('/news/daytheme/') || l.url.includes('/news/lenta/'))
+          .slice(0, 5)
+          .map(async (l: any) => {
+            const url = l.url.startsWith('http') ? l.url : `https://www.banki.ru${l.url}`;
+            try {
+              const { markdown } = await (blink.data as any).scrape(url);
+              return {
+                title: l.text || 'Новость',
+                url,
+                content: markdown || ''
+              };
+            } catch (e) {
+              return {
+                title: l.text || 'Новость',
+                url,
+                content: ''
+              };
+            }
+          })
+      );
 
       setParsedItems(prev => [...items, ...prev]);
       toast.success(`Загружено ${items.length} новостей`);
@@ -349,13 +364,28 @@ export const ManageNews = () => {
     try {
       const { links } = await (blink.data as any).scrape('https://forklog.com/news');
       
-      const items: ParsedNews[] = links
-        .filter((l: any) => l.url.includes('/news/') && l.text && l.text.length > 20)
-        .slice(0, 5)
-        .map((l: any) => ({
-          title: l.text,
-          url: l.url.startsWith('http') ? l.url : `https://forklog.com${l.url}`
-        }));
+      const items: ParsedNews[] = await Promise.all(
+        links
+          .filter((l: any) => l.url.includes('/news/') && l.text && l.text.length > 20)
+          .slice(0, 5)
+          .map(async (l: any) => {
+            const url = l.url.startsWith('http') ? l.url : `https://forklog.com${l.url}`;
+            try {
+              const { markdown } = await (blink.data as any).scrape(url);
+              return {
+                title: l.text,
+                url,
+                content: markdown || ''
+              };
+            } catch (e) {
+              return {
+                title: l.text,
+                url,
+                content: ''
+              };
+            }
+          })
+      );
 
       setParsedItems(prev => [...items, ...prev]);
       toast.success(`Загружено ${items.length} крипто-новостей`);
