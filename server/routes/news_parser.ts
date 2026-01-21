@@ -47,9 +47,17 @@ async function rewriteWithAI(title: string, content: string) {
       response_format: { type: "json_object" }
     });
     const text = response.choices[0]?.message?.content || '{}';
-    const parsed = JSON.parse(text);
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (e) {
+      // If AI returns non-json or broken json, try to extract title and content
+      console.error("Failed to parse AI response as JSON:", text);
+      return { title: title, content: content };
+    }
+    
     if (!parsed.title || !parsed.content) {
-      throw new Error("Invalid AI response format");
+      return { title: parsed.title || title, content: parsed.content || content };
     }
     return parsed;
   } catch (error) {

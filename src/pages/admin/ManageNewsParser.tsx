@@ -103,6 +103,8 @@ export const ManageNewsParser = () => {
       setNews(prev => [newItem, ...prev]);
       setCustomUrl('');
       toast.success('Страница успешно спарсена');
+      // Open edit modal automatically for the newly parsed news
+      openEditModal(newItem, 0);
     } catch (error) {
       toast.error('Ошибка при парсинге URL');
     } finally {
@@ -341,7 +343,7 @@ export const ManageNewsParser = () => {
             <Button variant="outline" onClick={() => setIsEditModalOpen(false)}>Отмена</Button>
             <Button 
               onClick={handlePublish} 
-              disabled={!selectedCategory || !editingNews || (!editingNews.rewrittenContent && !editingNews.content)}
+              disabled={!selectedCategory || !editingNews || (!editingNews.rewrittenContent && !editingNews.content && !editingNews.description)}
             >
               Опубликовать на сайте
             </Button>
