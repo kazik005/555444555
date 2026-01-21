@@ -274,15 +274,30 @@ export const ManageNewsParser = () => {
                         </span>
                       </div>
                     </div>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="gap-2"
-                      onClick={() => openEditModal(item, index)}
-                    >
-                      <Edit3 className="w-3.5 h-3.5" />
-                      Редактировать
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="gap-2"
+                        onClick={() => openEditModal(item, index)}
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        Редактировать
+                      </Button>
+                      <Button 
+                        variant="default" 
+                        size="sm" 
+                        className="gap-2"
+                        disabled={!selectedCategory}
+                        onClick={() => {
+                          setEditingNews(item);
+                          setEditIndex(index);
+                          handlePublish();
+                        }}
+                      >
+                        Опубликовать
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
