@@ -89,7 +89,9 @@ export const ManageNews = () => {
   const [loading, setLoading] = useState(true);
   
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isParserEditOpen, setIsParserEditOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingParserIndex, setEditingParserIndex] = useState<number | null>(null);
   const [formData, setFormData] = useState({
     title: '',
     slug: '',
@@ -104,6 +106,12 @@ export const ManageNews = () => {
     meta_description: ''
   });
 
+  const [parserEditData, setParserEditData] = useState({
+    title: '',
+    content: '',
+    rewrittenContent: ''
+  });
+
   // Parser state
   const [parsedItems, setParsedItems] = useState<ParsedNews[]>([]);
   const [customUrl, setCustomUrl] = useState('');
@@ -111,6 +119,57 @@ export const ManageNews = () => {
   const [parsingBanki, setParsingBanki] = useState(false);
   const [rewriting, setRewriting] = useState<string | null>(null);
   const [selectedParserCategory, setSelectedParserCategory] = useState('');
+  const [isParserEditDialogOpen, setIsParserEditDialogOpen] = useState(false);
+  const [parserEditingIndex, setParserEditingIndex] = useState<number | null>(null);
+  const [parserEditData, setParserEditData] = useState({
+    title: '',
+    content: ''
+  });
+
+  const handleOpenParserEdit = (index: number) => {
+    const item = parsedItems[index];
+    setParserEditingIndex(index);
+    setParserEditData({
+      title: item.title,
+      content: item.rewrittenContent || item.content || ''
+    });
+    setIsParserEditDialogOpen(true);
+  };
+
+  const handleSaveParserEdit = () => {
+    if (parserEditingIndex === null) return;
+    const updated = [...parsedItems];
+    updated[parserEditingIndex] = {
+      ...updated[parserEditingIndex],
+      title: parserEditData.title,
+      rewrittenContent: parserEditData.content
+    };
+    setParsedItems(updated);
+    setIsParserEditDialogOpen(false);
+    toast.success('Изменения сохранены');
+  };
+
+  const handleAiRewriteInEdit = async () => {
+    if (!parserEditData.content) {
+      toast.error('Нет контента для рерайта');
+      return;
+    }
+    setRewriting('editing');
+    try {
+      const { text } = await (blink.ai as any).generateText({
+        messages: [
+          { role: 'system', content: 'Ты профессиональный финансовый редактор. Твоя задача - переписать новость уникально, сохранив все факты. Отвечай на русском языке.' },
+          { role: 'user', content: `Перепиши следующую новость:\n\n${parserEditData.content.slice(0, 4000)}` }
+        ],
+      });
+      setParserEditData(prev => ({ ...prev, content: text }));
+      toast.success('AI рерайт завершен');
+    } catch (error) {
+      toast.error('Ошибка AI');
+    } finally {
+      setRewriting(null);
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -697,6 +756,15 @@ export const ManageNews = () => {
                           variant="outline" 
                           size="sm" 
                           className="gap-2"
+                          onClick={() => handleOpenParserEdit(index)}
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          Редактировать
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="gap-2"
                           disabled={rewriting === item.url}
                           onClick={() => rewriteItem(index)}
                         >
@@ -739,6 +807,47 @@ export const ManageNews = () => {
           )}
         </TabsContent>
       </Tabs>
+
+      <Dialog open={isParserEditDialogOpen} onOpenChange={setIsParserEditDialogOpen}>
+        <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Редактирование и AI рерайт</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Заголовок</label>
+              <Input 
+                value={parserEditData.title}
+                onChange={(e) => setParserEditData(prev => ({ ...prev, title: e.target.value }))}
+              />
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium">Контент (оригинал или рерайт)</label>
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="gap-2 text-primary border-primary/20 hover:bg-primary/5"
+                  onClick={handleAiRewriteInEdit}
+                  disabled={rewriting === 'editing'}
+                >
+                  {rewriting === 'editing' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                  Улучшить с AI
+                </Button>
+              </div>
+              <Textarea 
+                className="min-h-[400px] font-sans text-sm leading-relaxed"
+                value={parserEditData.content}
+                onChange={(e) => setParserEditData(prev => ({ ...prev, content: e.target.value }))}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsParserEditDialogOpen(false)}>Отмена</Button>
+            <Button onClick={handleSaveParserEdit}>Применить изменения</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
