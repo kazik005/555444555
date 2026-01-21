@@ -121,7 +121,7 @@ export const Navbar = () => {
             </Link>
 
             {/* Desktop Nav */}
-            <div className="hidden lg:flex items-center gap-4 overflow-x-auto no-scrollbar py-2">
+            <div className="hidden lg:flex items-center gap-4 py-2">
               {allItems.map((item) => (
                 <Link
                   key={item.href}
