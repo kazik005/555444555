@@ -7,10 +7,21 @@ if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL must be set");
 }
 
-const pool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL?.includes('neon.tech') || process.env.PGHOST?.includes('helium') ? { rejectUnauthorized: false } : false
-});
+const pool = new pg.Pool(
+  process.env.DATABASE_URL 
+    ? { 
+        connectionString: process.env.DATABASE_URL,
+        ssl: process.env.DATABASE_URL.includes('neon.tech') ? { rejectUnauthorized: false } : false 
+      }
+    : {
+        host: process.env.PGHOST,
+        port: Number(process.env.PGPORT),
+        user: process.env.PGUSER,
+        password: process.env.PGPASSWORD,
+        database: process.env.PGDATABASE,
+        ssl: process.env.PGHOST?.includes('helium') ? { rejectUnauthorized: false } : false
+      }
+);
 
 export const db = drizzle(pool, { schema });
 
