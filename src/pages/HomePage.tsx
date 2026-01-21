@@ -58,34 +58,34 @@ export const HomePage = () => {
   }, []);
 
   return (
-    <div className="flex flex-col gap-16 pb-20">
-      <section className="relative overflow-hidden pt-24 pb-16">
+    <div className="flex flex-col gap-8 md:gap-16 pb-20">
+      <section className="relative overflow-hidden pt-12 md:pt-24 pb-8 md:pb-16">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(120,50,255,0.1),rgba(255,255,255,0))]" />
         <div className="container mx-auto px-4 text-center relative z-10">
-          <Badge variant="outline" className="mb-6 border-primary/30 bg-primary/10 text-primary py-1.5 px-6 text-xs font-bold tracking-[0.2em] uppercase">
+          <Badge variant="outline" className="mb-4 md:mb-6 border-primary/30 bg-primary/10 text-primary py-1.5 px-4 md:px-6 text-[10px] md:text-xs font-bold tracking-[0.2em] uppercase">
             Финансовый Хаб №1 в России
           </Badge>
-          <h1 className="text-5xl md:text-7xl font-black tracking-tighter mb-8 leading-[1.1]">
-            Будущее ваших <br />
+          <h1 className="text-3xl sm:text-4xl md:text-7xl font-black tracking-tighter mb-4 md:mb-8 leading-[1.1]">
+            Будущее ваших <br className="hidden sm:block" />
             <span className="bg-gradient-to-r from-primary via-blue-500 to-accent bg-clip-text text-transparent drop-shadow-sm">
               финансов начинается здесь
             </span>
           </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
+          <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto mb-8 md:mb-10 leading-relaxed px-4">
             M-etod Finance Hub — это агрегатор лучших финансовых предложений, экспертные статьи и сообщество единомышленников для вашего финансового роста.
           </p>
-          <div className="mb-10 max-w-2xl mx-auto">
+          <div className="mb-8 md:mb-10 max-w-2xl mx-auto px-2">
             <LiveSearch />
           </div>
-          <div className="flex flex-wrap justify-center gap-4">
-            <Link to="/offers">
-              <Button size="lg" className="h-12 px-8 bg-gradient-to-r from-primary to-accent shadow-lg shadow-primary/25 hover:opacity-90 transition-all hover:scale-105 active:scale-95">
+          <div className="flex flex-col sm:flex-row justify-center gap-3 md:gap-4 px-4">
+            <Link to="/offers" className="w-full sm:w-auto">
+              <Button size="lg" className="w-full sm:h-12 px-8 bg-gradient-to-r from-primary to-accent shadow-lg shadow-primary/25 hover:opacity-90 transition-all hover:scale-105 active:scale-95 font-bold">
                 Выбрать оффер
                 <CreditCard className="ml-2 w-5 h-5" />
               </Button>
             </Link>
-            <Link to="/forum">
-              <Button size="lg" variant="outline" className="h-12 px-8 hover:bg-muted/50 transition-all border-primary/20">
+            <Link to="/forum" className="w-full sm:w-auto">
+              <Button size="lg" variant="outline" className="w-full sm:h-12 px-8 hover:bg-muted/50 transition-all border-primary/20 font-bold">
                 Зайти на форум
               </Button>
             </Link>
@@ -99,12 +99,14 @@ export const HomePage = () => {
       </section>
 
       <div className="container mx-auto px-4">
-        <div className="mb-16">
+        <div className="mb-12 md:mb-16">
           <div className="flex items-center gap-2 mb-6">
             <Calculator className="w-6 h-6 text-primary" />
-            <h2 className="text-3xl font-black tracking-tighter">Сравнение займов и кредитов</h2>
+            <h2 className="text-2xl md:text-3xl font-black tracking-tighter">Сравнение займов и кредитов</h2>
           </div>
-          <LoanComparison />
+          <div className="overflow-x-auto -mx-4 px-4 pb-4">
+            <LoanComparison />
+          </div>
         </div>
       </div>
 

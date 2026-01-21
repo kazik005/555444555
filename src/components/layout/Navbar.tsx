@@ -139,8 +139,8 @@ export const Navbar = () => {
 
           <div className="flex items-center gap-3">
             {isAdmin && (
-              <Link to="/admin" className="hidden sm:block">
-                <Button variant="ghost" size="sm" className="gap-2 h-9 px-3 text-sm">
+              <Link to="/admin" className="hidden lg:block">
+                <Button variant="ghost" size="sm" className="gap-2 h-9 px-3 text-sm font-bold">
                   <Settings className="w-4 h-4 text-primary" />
                   Админ
                 </Button>
@@ -149,20 +149,20 @@ export const Navbar = () => {
 
             {user ? (
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" onClick={() => logout()} className="gap-2 h-9 px-3 text-sm">
+                <Button variant="outline" size="sm" onClick={() => logout()} className="gap-2 h-9 px-3 text-sm font-bold border-primary/20 hover:bg-primary/5">
                   <LogOut className="w-4 h-4" />
-                  <span className="hidden sm:inline">Выйти</span>
+                  <span className="hidden md:inline">Выйти</span>
                 </Button>
               </div>
             ) : (
-              <div className="hidden sm:flex items-center gap-2">
+              <div className="hidden md:flex items-center gap-2">
                 <Link to="/login">
-                  <Button variant="ghost" size="sm" className="h-9 px-3 text-sm">
+                  <Button variant="ghost" size="sm" className="h-9 px-4 text-sm font-bold hover:bg-primary/5">
                     Войти
                   </Button>
                 </Link>
                 <Link to="/register">
-                  <Button size="sm" className="h-9 px-4 bg-primary shadow-sm hover:shadow-md transition-all text-sm">
+                  <Button size="sm" className="h-9 px-5 bg-gradient-to-r from-primary to-accent shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all text-sm font-bold text-white border-none">
                     Регистрация
                   </Button>
                 </Link>
@@ -171,13 +171,15 @@ export const Navbar = () => {
 
             {/* Mobile Menu Button */}
             <div className="lg:hidden flex items-center">
-              <button
-                className="p-2 -mr-2 text-muted-foreground hover:text-primary transition-colors focus:outline-none"
+              <Button
+                variant="ghost"
+                size="icon"
+                className="hover:bg-primary/10 text-primary"
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 aria-label="Toggle menu"
               >
                 {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -186,7 +188,7 @@ export const Navbar = () => {
       {/* Improved Mobile Menu Overlay */}
       {isMenuOpen && (
         <div 
-          className="fixed inset-0 top-16 z-40 bg-black/50 backdrop-blur-sm sm:hidden" 
+          className="fixed inset-0 top-16 z-40 bg-background/60 backdrop-blur-md lg:hidden" 
           onClick={() => setIsMenuOpen(false)} 
         />
       )}
@@ -194,8 +196,8 @@ export const Navbar = () => {
       {/* Improved Mobile Menu Content */}
       <div 
         className={cn(
-          "fixed inset-y-0 right-0 top-16 w-full max-w-sm z-50 bg-background/95 backdrop-blur-2xl border-l border-primary/10 shadow-2xl transition-all duration-500 ease-in-out sm:hidden overflow-y-auto",
-          isMenuOpen ? "translate-x-0 opacity-100" : "translate-x-full opacity-0 pointer-events-none"
+          "fixed inset-y-0 right-0 top-16 w-full max-w-[300px] z-50 bg-background border-l border-primary/10 shadow-2xl transition-all duration-300 ease-in-out lg:hidden overflow-y-auto",
+          isMenuOpen ? "translate-x-0" : "translate-x-full"
         )}
         style={{ height: 'calc(100vh - 4rem)' }}
       >
