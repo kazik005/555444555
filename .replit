@@ -28,7 +28,7 @@ outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "bash -c \"npm run server & npm run dev\""
+args = "npm run server & npm run dev"
 waitForPort = 5000
 
 [[ports]]
@@ -37,7 +37,7 @@ externalPort = 80
 
 [[ports]]
 localPort = 5001
-externalPort = 3001
+externalPort = 3000
 
 [userenv]
 
