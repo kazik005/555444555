@@ -364,6 +364,10 @@ export const ManageNews = () => {
         source_url: item.url,
         category_id: Number(selectedParserCategory),
         status: 'published',
+        imageUrl: '',
+        isFeatured: false,
+        metaTitle: item.title,
+        metaDescription: item.rewrittenContent.slice(0, 160)
       });
 
       toast.success('Новость опубликована');
