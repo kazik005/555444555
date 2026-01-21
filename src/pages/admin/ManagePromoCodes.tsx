@@ -20,6 +20,7 @@ import {
   DialogFooter
 } from '../../components/ui/dialog';
 import { Ticket, Plus, Pencil, Trash2, Download, Search, Link as LinkIcon, Edit3 } from 'lucide-react';
+import { Textarea } from '../../components/ui/textarea';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 

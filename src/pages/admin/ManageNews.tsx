@@ -192,18 +192,18 @@ export const ManageNews = () => {
 
     try {
       setLoading(true);
-      const dataToSave = {
+      const dataToSave: any = {
         title: formData.title,
         slug: formData.slug,
         content: formData.content,
         excerpt: formData.excerpt || formData.content.slice(0, 200),
-        imageUrl: formData.image_url,
-        sourceUrl: formData.source_url,
-        categoryId: Number(formData.category_id),
+        image_url: formData.image_url,
+        source_url: formData.source_url,
+        category_id: Number(formData.category_id),
         status: formData.status,
-        isFeatured: formData.is_featured,
-        metaTitle: formData.meta_title || formData.title,
-        metaDescription: formData.meta_description || formData.excerpt || formData.content.slice(0, 160),
+        is_featured: formData.is_featured,
+        meta_title: formData.meta_title || formData.title,
+        meta_description: formData.meta_description || formData.excerpt || formData.content.slice(0, 160),
       };
 
       if (editingId) {
@@ -361,8 +361,8 @@ export const ManageNews = () => {
         slug,
         content: item.rewrittenContent,
         excerpt: item.rewrittenContent.slice(0, 200),
-        sourceUrl: item.url,
-        categoryId: Number(selectedParserCategory),
+        source_url: item.url,
+        category_id: Number(selectedParserCategory),
         status: 'published',
       });
 
@@ -588,11 +588,67 @@ export const ManageNews = () => {
         </TabsContent>
 
         <TabsContent value="parser" className="mt-6 space-y-6">
-          <Card>
+      <Card>
             <CardHeader><CardTitle>Парсинг новостей</CardTitle></CardHeader>
             <CardContent className="space-y-4">
+              <div className="flex gap-4 mb-4 border-b pb-4">
+                <Button 
+                  variant="outline" 
+                  onClick={async () => {
+                    setParsingUrl(true);
+                    try {
+                      const res = await fetch('/api/news/sync', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ type: 'main' })
+                      });
+                      const data = await res.json();
+                      const formatted = data.map((item: any) => ({
+                        title: item.title,
+                        url: item.source_url,
+                        content: item.original_content
+                      }));
+                      setParsedItems(prev => [...formatted, ...prev]);
+                      toast.success('Банки.ру спарсен (тест)');
+                    } finally {
+                      setParsingUrl(false);
+                    }
+                  }}
+                  disabled={parsingUrl}
+                  className="gap-2"
+                >
+                  <Globe className="w-4 h-4" /> Banki.ru
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={async () => {
+                    setParsingUrl(true);
+                    try {
+                      const res = await fetch('/api/news/sync', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ type: 'crypto' })
+                      });
+                      const data = await res.json();
+                      const formatted = data.map((item: any) => ({
+                        title: item.title,
+                        url: item.source_url,
+                        content: item.original_content
+                      }));
+                      setParsedItems(prev => [...formatted, ...prev]);
+                      toast.success('ForkLog спарсен (тест)');
+                    } finally {
+                      setParsingUrl(false);
+                    }
+                  }}
+                  disabled={parsingUrl}
+                  className="gap-2"
+                >
+                  <Coins className="w-4 h-4" /> ForkLog
+                </Button>
+              </div>
               <div className="flex gap-2">
-                <Input placeholder="URL новости (Banki.ru, ForkLog и др.)" value={customUrl} onChange={e => setCustomUrl(e.target.value)} />
+                <Input placeholder="URL новости (любой источник)" value={customUrl} onChange={e => setCustomUrl(e.target.value)} />
                 <Button onClick={parseFromUrl} disabled={parsingUrl}>{parsingUrl ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Спарсить'}</Button>
               </div>
               <div className="flex flex-wrap gap-2">
