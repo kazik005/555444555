@@ -88,12 +88,14 @@ pm2 save
 pm2 startup
 ```
 
-## 7. Настройка Nginx (Веб-сервер)
+### 7. Настройка Nginx (Веб-сервер)
 Создайте конфигурационный файл для вашего домена:
 
 ```bash
 sudo nano /etc/nginx/sites-available/m-etod.ru
 ```
+
+**ВНИМАНИЕ:** При вставке кода ниже **НЕ КОПИРУЙТЕ** строки с символами ```nginx и ```. В файле должен быть только текст, начинающийся с `server {`.
 
 Вставьте следующий конфиг:
 
@@ -109,6 +111,9 @@ server {
         proxy_set_header Connection 'upgrade';
         proxy_set_header Host $host;
         proxy_cache_bypass $http_upgrade;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
     }
 
     location / {
@@ -156,11 +161,18 @@ server {
     # Рекомендуемые настройки безопасности
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_prefer_server_ciphers on;
 
     location /api {
         proxy_pass http://localhost:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
         proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
     }
 
     location / {
