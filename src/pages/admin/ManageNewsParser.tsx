@@ -327,7 +327,7 @@ export const ManageNewsParser = () => {
             <Button variant="outline" onClick={() => setIsEditModalOpen(false)}>Отмена</Button>
             <Button 
               onClick={handlePublish} 
-              disabled={!selectedCategory || (!editingNews.rewrittenContent && !editingNews.content)}
+              disabled={!selectedCategory || !editingNews || (!editingNews.rewrittenContent && !editingNews.content)}
             >
               Опубликовать на сайте
             </Button>

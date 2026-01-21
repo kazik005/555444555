@@ -47,10 +47,15 @@ async function rewriteWithAI(title: string, content: string) {
       response_format: { type: "json_object" }
     });
     const text = response.choices[0]?.message?.content || '{}';
-    return JSON.parse(text);
+    const parsed = JSON.parse(text);
+    if (!parsed.title || !parsed.content) {
+      throw new Error("Invalid AI response format");
+    }
+    return parsed;
   } catch (error) {
     console.error("AI Rewrite error:", error);
-    return { title, content };
+    // Fallback if AI fails but we want to allow editing
+    return { title: title, content: content };
   }
 }
 
