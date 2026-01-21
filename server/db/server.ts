@@ -35,13 +35,31 @@ export const db = drizzle(pool, { schema });
 
 const safeQuery = async (table: string, method: string, ...args: any[]) => {
   try {
+    const tableObj = (schema as any)[table];
+    if (!tableObj) throw new Error(`Table ${table} not found in schema`);
+
     if (method === 'findMany') {
-      return await (db.query as any)[table].findMany(...args);
+      // Direct query using drizzle query API
+      const result = await (db.query as any)[table].findMany(...args);
+      
+      // Auto-seed categories if empty
+      if (table === 'categories' && result.length === 0) {
+        const seedCategories = [
+          { name: 'Новости', slug: 'news', type: 'article', description: 'Последние новости' },
+          { name: 'Крипто', slug: 'crypto', type: 'article', description: 'Криптовалюты' },
+          { name: 'Бизнес идеи', slug: 'business', type: 'article', description: 'Идеи для бизнеса' }
+        ];
+        for (const cat of seedCategories) {
+          await db.insert(tableObj).values(cat).onConflictDoNothing();
+        }
+        return await (db.query as any)[table].findMany(...args);
+      }
+      return result;
     }
     if (method === 'findFirst') {
       return await (db.query as any)[table].findFirst(...args);
     }
-    const tableObj = (schema as any)[table];
+    
     if (method === 'insert') {
       return await db.insert(tableObj).values(args[0]).returning();
     }
