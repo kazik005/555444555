@@ -140,6 +140,12 @@ router.post('/publish', async (req, res) => {
     };
 
     const result = await dbAdapter.news.create(newsData);
+    
+    // Explicitly verify the creation if needed, though create should throw on error
+    if (!result) {
+      throw new Error('Database returned empty result after creation');
+    }
+
     res.json({ success: true, data: result });
   } catch (error) {
     console.error("Publish error:", error);

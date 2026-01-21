@@ -184,12 +184,15 @@ export const ManageNewsParser = () => {
 
       if (response.ok) {
         toast.success('Новость успешно опубликована!');
-        if (editIndex !== null) {
-          setNews(prev => prev.filter((_, i) => i !== editIndex));
-        }
-        setIsEditModalOpen(false);
-        setEditingNews(null);
-        setEditIndex(null);
+        // Small delay to ensure DB sync before UI update
+        setTimeout(() => {
+          if (editIndex !== null) {
+            setNews(prev => prev.filter((_, i) => i !== editIndex));
+          }
+          setIsEditModalOpen(false);
+          setEditingNews(null);
+          setEditIndex(null);
+        }, 500);
       } else {
         toast.error(`Ошибка при публикации: ${result.error || 'Неизвестная ошибка'}`);
       }
@@ -272,6 +275,11 @@ export const ManageNewsParser = () => {
                         <span className="flex items-center gap-1">
                           Источник: {new URL(item.url).hostname}
                         </span>
+                        {item.date && (
+                          <span className="flex items-center gap-1">
+                            • {new Date(item.date).toLocaleDateString()}
+                          </span>
+                        )}
                       </div>
                     </div>
                     <div className="flex gap-2">
@@ -292,11 +300,17 @@ export const ManageNewsParser = () => {
                         onClick={() => {
                           setEditingNews(item);
                           setEditIndex(index);
-                          handlePublish();
+                          // We use setTimeout to ensure state is updated before calling handlePublish
+                          // because handlePublish depends on editingNews state
+                          setTimeout(() => {
+                            const publishBtn = document.getElementById('publish-direct-btn');
+                            if (publishBtn) publishBtn.click();
+                          }, 0);
                         }}
                       >
                         Опубликовать
                       </Button>
+                      <button id="publish-direct-btn" className="hidden" onClick={handlePublish} />
                     </div>
                   </div>
                 </CardContent>
