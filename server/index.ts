@@ -33,9 +33,9 @@ cron.schedule('0 */2 * * *', async () => {
   console.log('Running AI News Sync cron job...');
   try {
     const baseUrl = `http://localhost:${PORT}`;
-    await axios.post(`${baseUrl}/api/news-parse/sync`, { type: 'finance' });
+    await axios.post(`${baseUrl}/api/news/sync`, { type: 'finance' });
     console.log('Finance AI news synced via cron');
-    await axios.post(`${baseUrl}/api/news-parse/sync`, { type: 'crypto' });
+    await axios.post(`${baseUrl}/api/news/sync`, { type: 'crypto' });
     console.log('Crypto AI news synced via cron');
   } catch (error) {
     console.error('Cron AI News Sync Error:', error);

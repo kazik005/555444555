@@ -114,23 +114,33 @@ export const ManageNewsParser = () => {
     if (!editingNews) return;
     setRewriting(true);
     try {
+      console.log('Sending rewrite request for:', editingNews.title);
       const response = await fetch('/api/news/rewrite', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
           title: editingNews.title, 
-          content: editingNews.content || editingNews.description 
+          content: editingNews.content || editingNews.description || 'Нет контента для рерайта'
         })
       });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Ошибка сервера при рерайте');
+      }
+      
       const data = await response.json();
+      console.log('Rewrite response:', data);
+      
       setEditingNews(prev => prev ? {
         ...prev,
-        title: data.title,
-        rewrittenContent: data.content
+        title: data.title || prev.title,
+        rewrittenContent: data.content || prev.rewrittenContent || prev.content
       } : null);
       toast.success('AI рерайт выполнен');
-    } catch (error) {
-      toast.error('Ошибка AI рерайта');
+    } catch (error: any) {
+      console.error('AI Rewrite Error:', error);
+      toast.error(`Ошибка AI рерайта: ${error.message}`);
     } finally {
       setRewriting(false);
     }
@@ -143,12 +153,13 @@ export const ManageNewsParser = () => {
     }
 
     try {
+      console.log('Publishing news:', editingNews.title);
       const response = await fetch('/api/news/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title: editingNews.title,
-          content: editingNews.rewrittenContent || editingNews.content,
+          content: editingNews.rewrittenContent || editingNews.content || editingNews.description,
           category_id: selectedCategory,
           image_url: editingNews.image_url || '',
           source_url: editingNews.url,
@@ -162,11 +173,14 @@ export const ManageNewsParser = () => {
           setNews(prev => prev.filter((_, i) => i !== editIndex));
         }
         setIsEditModalOpen(false);
+        setEditingNews(null);
+        setEditIndex(null);
       } else {
-        toast.error('Ошибка при публикации');
+        const errorData = await response.json();
+        toast.error(`Ошибка при публикации: ${errorData.error || 'Неизвестная ошибка'}`);
       }
-    } catch (error) {
-      toast.error('Ошибка сети при публикации');
+    } catch (error: any) {
+      toast.error(`Ошибка сети при публикации: ${error.message}`);
     }
   };
 
