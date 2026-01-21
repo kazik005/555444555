@@ -15,3 +15,6 @@ export const blink = createClient({
     }
   }
 });
+
+// Helper for easier database access through dbAdapter
+export const db = (blink as any).db;

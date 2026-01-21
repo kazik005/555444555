@@ -16,7 +16,7 @@ export const CurrencyWidget = () => {
 
   const fetchRates = async () => {
     try {
-      const data = await dbAdapter.currencyRates.list();
+      const data = await dbAdapter.rates.list();
       setRates(data as CurrencyRate[]);
     } catch (error) {
       console.error('Failed to fetch rates:', error);
