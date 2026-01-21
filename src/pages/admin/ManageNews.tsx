@@ -220,7 +220,12 @@ export const ManageNews = () => {
         await dbAdapter.news.update(Number(editingId), dataToSave);
         toast.success('Новость обновлена');
       } else {
-        await dbAdapter.news.create(dataToSave);
+        // Ensure slug is unique
+        const finalData = {
+          ...dataToSave,
+          slug: dataToSave.slug + '-' + Date.now().toString().slice(-4)
+        };
+        await dbAdapter.news.create(finalData);
         toast.success('Новость опубликована');
       }
       setIsDialogOpen(false);

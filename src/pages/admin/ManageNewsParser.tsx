@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
+import { dbAdapter } from '../../db';
 import { blink } from '../../lib/blink';
+import { slugify } from '../../utils/slugify';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
-import { Newspaper, RefreshCcw, Save, Loader2, Wand2, ExternalLink, Link2, Globe, Edit3, X } from 'lucide-react';
+import { Newspaper, RefreshCcw, Save, Loader2, Wand2, ExternalLink, Link2, Globe, Edit3, X, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../components/ui/dialog';
@@ -40,9 +42,8 @@ export const ManageNewsParser = () => {
   useEffect(() => {
     const fetchCats = async () => {
       try {
-        const response = await fetch('/api/categories?type=article');
-        const data = await response.json();
-        setCategories(data);
+        const data = await dbAdapter.categories.list({ where: (c: any, { eq }: any) => eq(c.type, 'news') });
+        setCategories(data as any);
       } catch (error) {
         console.error('Failed to fetch categories:', error);
       }
@@ -116,28 +117,21 @@ export const ManageNewsParser = () => {
     if (!editingNews) return;
     setRewriting(true);
     try {
-      console.log('Sending rewrite request for:', editingNews.title);
-      const response = await fetch('/api/news/rewrite', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          title: editingNews.title, 
-          content: editingNews.content || editingNews.description || 'Нет контента для рерайта'
-        })
+      const { text } = await (blink.ai as any).generateText({
+        messages: [
+          { role: 'system', content: 'Ты профессиональный финансовый редактор. Твоя задача - переписать новость уникально, сохранив все факты. Отвечай на русском языке.' },
+          { role: 'user', content: `Перепиши следующую новость:\n\n${(editingNews.content || editingNews.description || '').slice(0, 4000)}` }
+        ],
       });
       
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Ошибка сервера при рерайте');
-      }
-      
-      const data = await response.json();
-      console.log('Rewrite response:', data);
-      
+      const lines = text.split('\n');
+      const newTitle = lines[0].replace(/^#+\s*/, '').replace(/\*+/g, '').trim();
+      const newContent = lines.slice(1).join('\n').trim();
+
       setEditingNews(prev => prev ? {
         ...prev,
-        title: data.title || prev.title,
-        rewrittenContent: data.content || prev.rewrittenContent || prev.content
+        title: newTitle || prev.title,
+        rewrittenContent: newContent || prev.rewrittenContent || prev.content
       } : null);
       toast.success('AI рерайт выполнен');
     } catch (error: any) {
@@ -166,39 +160,27 @@ export const ManageNewsParser = () => {
     }
 
     try {
-      console.log('Publishing news:', editingNews.title);
-      const response = await fetch('/api/news/publish', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: editingNews.title,
-          content: contentToPublish,
-          category_id: selectedCategory,
-          image_url: editingNews.image_url || '',
-          source_url: editingNews.url,
-          user_id: user?.id
-        })
+      const slug = slugify(editingNews.title) + '-' + Date.now().toString().slice(-4);
+      await dbAdapter.news.create({
+        title: editingNews.title,
+        content: contentToPublish,
+        slug,
+        categoryId: Number(selectedCategory),
+        imageUrl: editingNews.image_url || '',
+        sourceUrl: editingNews.url,
+        status: 'published'
       });
 
-      const result = await response.json();
-
-      if (response.ok) {
-        toast.success('Новость успешно опубликована!');
-        // Small delay to ensure DB sync before UI update
-        setTimeout(() => {
-          if (editIndex !== null) {
-            setNews(prev => prev.filter((_, i) => i !== editIndex));
-          }
-          setIsEditModalOpen(false);
-          setEditingNews(null);
-          setEditIndex(null);
-        }, 500);
-      } else {
-        toast.error(`Ошибка при публикации: ${result.error || 'Неизвестная ошибка'}`);
+      toast.success('Новость успешно опубликована!');
+      if (editIndex !== null) {
+        setNews(prev => prev.filter((_, i) => i !== editIndex));
       }
+      setIsEditModalOpen(false);
+      setEditingNews(null);
+      setEditIndex(null);
     } catch (error: any) {
       console.error('Publish Error:', error);
-      toast.error(`Ошибка сети при публикации: ${error.message}`);
+      toast.error(`Ошибка при публикации: ${error.message}`);
     }
   };
 

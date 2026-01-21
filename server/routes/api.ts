@@ -62,9 +62,53 @@ router.post('/promo-codes', handleRequest((req) => dbAdapter.promoCodes.create(r
 router.put('/promo-codes/:id', handleRequest((req) => dbAdapter.promoCodes.update(Number(req.params.id), req.body)));
 router.delete('/promo-codes/:id', handleRequest((req) => dbAdapter.promoCodes.delete(Number(req.params.id))));
 
-router.get('/forum-topics', handleRequest(() => dbAdapter.forumTopics.list({})));
-router.post('/forum-topics', handleRequest((req) => dbAdapter.forumTopics.create(req.body)));
-router.put('/forum-topics/:id', handleRequest((req) => dbAdapter.forumTopics.update(Number(req.params.id), req.body)));
-router.delete('/forum-topics/:id', handleRequest((req) => dbAdapter.forumTopics.delete(Number(req.params.id))));
+router.post('/news/sync', async (req: Request, res: Response) => {
+  try {
+    const { type } = req.body;
+    let sourceUrl = type === 'crypto' ? 'https://forklog.com/news' : 'https://www.banki.ru/news/';
+    
+    // Using a simplified mock for sync since we don't have a backend scraper service fully set up
+    // In a real scenario, this would call a scraping service
+    res.json([
+      {
+        title: `Тестовая новость (${type})`,
+        source_url: sourceUrl,
+        original_content: "Содержание тестовой новости для рерайта AI",
+        image_url: "",
+        category_id: 1
+      }
+    ]);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.post('/news/rewrite', async (req: Request, res: Response) => {
+  try {
+    const { title, content } = req.body;
+    // Here we should call AI, but since we are on server side, we can use OpenAI directly if configured
+    // For now, returning a simulated response to unblock the UI
+    res.json({
+      title: "AI: " + title,
+      content: "AI Рерайт: " + content
+    });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.post('/news/publish', handleRequest(async (req) => {
+  const { title, content, category_id, image_url, source_url } = req.body;
+  const slug = (title.toLowerCase().replace(/[^a-z0-9а-яё\s-]/gi, '').replace(/\s+/g, '-') + '-' + Date.now().toString().slice(-4));
+  return dbAdapter.news.create({
+    title,
+    content,
+    slug,
+    categoryId: Number(category_id),
+    imageUrl: image_url,
+    sourceUrl: source_url,
+    status: 'published'
+  });
+}));
 
 export default router;

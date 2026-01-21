@@ -83,6 +83,7 @@ export const ManageCrypto = () => {
   const [news, setNews] = useState<CryptoNews[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const [rewriting, setRewriting] = useState<string | null>(null);
   
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -159,7 +160,7 @@ export const ManageCrypto = () => {
 
   const fetchData = async () => {
     try {
-      const db = blink.db as any;
+      const db = (blink as any).db;
       const [newsData, catsData] = await Promise.all([
         db.crypto_news.list({ orderBy: { created_at: 'desc' } }),
         db.categories.list({ where: { type: 'crypto' } })
@@ -185,11 +186,10 @@ export const ManageCrypto = () => {
     }
 
     try {
-      setLoading(true);
-      const db = blink.db as any;
+      const db = (blink as any).db;
       const dataToSave = {
         title: formData.title,
-        slug: formData.slug,
+        slug: editingId ? formData.slug : (slugify(formData.title) + '-' + Date.now().toString().slice(-4)),
         content: formData.content,
         excerpt: formData.excerpt || formData.content.slice(0, 200),
         image_url: formData.image_url,
@@ -254,6 +254,7 @@ export const ManageCrypto = () => {
 
     try {
       toast.loading('Загрузка изображения...', { id: 'upload' });
+      // @ts-ignore
       const { url } = await blink.storage.upload(file);
       setFormData(prev => ({ ...prev, image_url: url }));
       toast.success('Изображение загружено', { id: 'upload' });
@@ -307,7 +308,8 @@ export const ManageCrypto = () => {
         .slice(0, 5)
         .map((l: any) => ({
           title: l.text,
-          url: l.url.startsWith('http') ? l.url : `https://forklog.com${l.url}`
+          url: l.url.startsWith('http') ? l.url : `https://forklog.com${l.url}`,
+          content: '' // Content will be fetched during rewrite
         }));
       setParsedItems(prev => [...items, ...prev]);
       toast.success(`Загружено ${items.length} новостей`);
@@ -435,10 +437,11 @@ export const ManageCrypto = () => {
                   news.map(item => (
                     <TableRow key={item.id}>
                       <TableCell className="font-medium">{item.title}</TableCell>
-                      <TableCell className="text-xs">{item.created_at ? format(new Date(item.created_at), 'dd.MM.yyyy') : '-'}</TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" onClick={() => handleEdit(item)}><Pencil className="w-4 h-4" /></Button>
-                        <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)}><Trash2 className="w-4 h-4 text-destructive" /></Button>
+                        <div className="flex justify-end gap-2">
+                          <Button variant="ghost" size="icon" onClick={() => handleEdit(item)}><Pencil className="w-4 h-4 text-primary" /></Button>
+                          <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)}><Trash2 className="w-4 h-4 text-destructive" /></Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))
