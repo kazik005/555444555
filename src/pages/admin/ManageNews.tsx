@@ -89,9 +89,7 @@ export const ManageNews = () => {
   const [loading, setLoading] = useState(true);
   
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [isParserEditOpen, setIsParserEditOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editingParserIndex, setEditingParserIndex] = useState<number | null>(null);
   const [formData, setFormData] = useState({
     title: '',
     slug: '',
@@ -104,12 +102,6 @@ export const ManageNews = () => {
     is_featured: false,
     meta_title: '',
     meta_description: ''
-  });
-
-  const [parserEditData, setParserEditData] = useState({
-    title: '',
-    content: '',
-    rewrittenContent: ''
   });
 
   // Parser state
